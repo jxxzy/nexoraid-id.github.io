@@ -28,7 +28,7 @@ import { collaboration } from './collaboration.mjs';
 import { customer,deviceLabel,createCheckout } from './customer.mjs';
 
 import { ticketQueue } from './ticket-queue.mjs';
-import { DISCORD_STAFF_ROLES,membershipMessage,discordWorkerRole,discordOwnerRole,explicitOwner,isUatSuperadmin,oauthGuildMember,workerRoleSyncStatements,guildMembership } from './membership.mjs';
+import { DISCORD_STAFF_ROLES,membershipMessage,discordWorkerRole,discordOwnerRole,explicitOwner,isUatSuperadmin,isUatSuperadminId,oauthGuildMember,workerRoleSyncStatements,guildMembership } from './membership.mjs';
 import { cashLedger } from './cash-ledger.mjs';
 import { completeTicketOrder } from './ticket-order-done.mjs';
 import { publicRateLimit } from './public-rate-limit.mjs';
@@ -41,6 +41,31 @@ const getCookie=(r,name)=>r.headers.get('Cookie')?.split(';').map(s=>s.trim()).f
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),n=>n.toString(16).padStart(2,'0')).join('');
 const random=()=>crypto.randomUUID()+crypto.randomUUID();
 const validSessionToken=token=>/^(?:p1\.)?[a-f0-9-]{72}$/.test(token);
+const uatUsername=/^[A-Za-z0-9._-]{3,64}$/;
+const uatHash=/^pbkdf2-sha256\$\d{5,6}\$[A-Za-z0-9_-]{16,128}\$[A-Za-z0-9_-]{32,128}$/;
+const uatSecretBytes=value=>{try{const raw=atob(value.replaceAll('-','+').replaceAll('_','/')+'='.repeat((4-value.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0));}catch{return null;}};
+const uatBase64Url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+const constantEqual=(a,b)=>{if(!(a instanceof Uint8Array)||!(b instanceof Uint8Array)||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;};
+export function uatAuthConfigured(env={}){
+ return env.MAINTENANCE_MODE==='true'&&isUatSuperadminId(env.NEXORAID_UAT_SUPERADMIN_ID,env)&&uatUsername.test(env.NEXORAID_UAT_USERNAME||'')&&uatHash.test(env.NEXORAID_UAT_PASSWORD_HASH||'');
+}
+export async function verifyUatPassword(password,encoded){
+ if(typeof password!=='string'||password.length<1||password.length>256||typeof encoded!=='string'||!uatHash.test(encoded))return false;
+ const [scheme,rawIterations,saltValue,digestValue]=encoded.split('$');
+ const iterations=Number(rawIterations),salt=uatSecretBytes(saltValue),expected=uatSecretBytes(digestValue);
+ if(scheme!=='pbkdf2-sha256'||!Number.isInteger(iterations)||iterations<100000||iterations>600000||!salt||salt.length<12||!expected||expected.length!==32)return false;
+ try{
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),{name:'PBKDF2'},false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations,hash:'SHA-256'},key,256);
+  return constantEqual(new Uint8Array(bits),expected);
+ }catch{return false;}
+}
+async function uatLoginRateLimit(db,id,t=now()){
+ const bucket=Math.floor(t/60);
+ const result=await db.prepare('INSERT INTO api_rate_limits VALUES(?,?,1) ON CONFLICT(user_id,bucket) DO UPDATE SET hits=hits+1 WHERE hits<10').bind(id,bucket).run();
+ await db.prepare('DELETE FROM api_rate_limits WHERE user_id=? AND bucket<?').bind(id,bucket-2).run();
+ return Boolean(result.meta?.changes);
+}
 export const pkceChallenge=async verifier=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 const pkceVerifier=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 const now=()=>Math.floor(Date.now()/1000);
@@ -81,6 +106,7 @@ async function session(r,env){
  const read=()=>env.DB.prepare('SELECT u.id,u.display_name,u.role AS base_role,'+teamRoleSql+' FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND NOT EXISTS(SELECT 1 FROM account_suspensions a WHERE a.user_id=u.id)').bind(digest,now()).first();
  const user=await read();
  if(!user)return null;
+ if(isUatSuperadminId(user.id,env)&&env.MAINTENANCE_MODE!=='true')return null;
  if(explicitOwner(user.id,env))return {...user,role:'owner',...(isUatSuperadmin(user.id,env)?{is_uat_superadmin:true,privileged_role:'superadmin'}:{})};
  const capabilities=await resolveActorRole(user,env);
  // Recheck revocation, expiry, suspension and D1 grants after upstream lookup.
@@ -192,7 +218,7 @@ async function handle(r,env){
   return page.ok?new Response(page.body,{status:404,headers:page.headers}):asset;
  }
  if(p==='/api/login-status'&&m==='GET'){
-  const response=json({maintenance:env.MAINTENANCE_MODE==='true',login_configured:oauthReady(env)});
+  const response=json({maintenance:env.MAINTENANCE_MODE==='true',login_configured:oauthReady(env),uat_login_enabled:uatAuthConfigured(env)});
   response.headers.set('access-control-allow-origin','*');return response;
  }
  if(p==='/api/health'&&m==='GET'){
@@ -261,6 +287,29 @@ async function handle(r,env){
    botUser={id:current.id,display_name:current.display_name,...capabilities};
   }
  }else if(m!=='GET'&&r.headers.get('origin')!==env.PUBLIC_ORIGIN)return err('Origin tidak diizinkan.',403);
+ if(p==='/api/auth/uat'&&m==='POST'){
+  // This account is intentionally unavailable outside the maintenance window.
+  if(env.MAINTENANCE_MODE!=='true')return err('Akun UAT tidak tersedia.',404);
+  if(!uatAuthConfigured(env)||!env.DB)return err('Login Superadmin UAT belum dikonfigurasi.',503);
+  const accountId=env.NEXORAID_UAT_SUPERADMIN_ID;
+  try{await env.DB.prepare("INSERT INTO users(id,display_name,role,created_at) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(accountId,'NEXORAID UAT Superadmin','customer',now()).run();}catch{return err('Login Superadmin UAT belum tersedia.',503);}
+  let allowed=false;try{allowed=await uatLoginRateLimit(env.DB,accountId);}catch{return err('Login Superadmin UAT belum tersedia.',503);}
+  if(!allowed){const response=err('Terlalu banyak percobaan login UAT. Coba lagi sebentar.',429);response.headers.set('retry-after','60');return response;}
+  const credentials=await body(r,{maxBytes:2048});
+  if(!credentials||Object.keys(credentials).some(k=>!['username','password'].includes(k))||typeof credentials.username!=='string'||typeof credentials.password!=='string')return err('Kredensial UAT tidak valid.',400);
+  const valid=credentials.username===env.NEXORAID_UAT_USERNAME&&await verifyUatPassword(credentials.password,env.NEXORAID_UAT_PASSWORD_HASH);
+  if(!valid)return err('Kredensial UAT tidak valid.',401);
+  if(await env.DB.prepare('SELECT 1 AS suspended FROM account_suspensions WHERE user_id=?').bind(accountId).first())return err('Akun UAT ditangguhkan.',403);
+  const token=random(),sessionHash=await hash(token),t=now(),age=4*60*60;
+  try{await env.DB.batch([
+   env.DB.prepare("INSERT INTO users(id,display_name,role,created_at) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET display_name=excluded.display_name,role='customer'").bind(accountId,'NEXORAID UAT Superadmin','customer',t),
+   env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(accountId),
+   env.DB.prepare('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').bind(sessionHash,accountId,t+age),
+   env.DB.prepare('INSERT INTO session_metadata VALUES(?,?,?,?)').bind(sessionHash,crypto.randomUUID(),'UAT Superadmin',t),
+   env.DB.prepare('INSERT INTO audit_events(actor_id,action,target_id,created_at) VALUES(?,?,?,?)').bind(accountId,'uat:login',accountId,t)
+  ]);}catch{return err('Sesi Superadmin UAT gagal dibuat.',503);}
+  const response=json({ok:true,role:'superadmin',uat:true});response.headers.append('set-cookie',cookie('nexo_session',token,age));return response;
+ }
  // OAuth GET endpoints also mutate sessions and roles. Block new login and
  // callback during maintenance; existing authenticated read sessions remain usable.
  if(env.MAINTENANCE_MODE==='true'&&m==='GET'&&(p==='/api/auth/login'||p==='/api/auth/callback')){
