@@ -1,5 +1,5 @@
 const accessFlags=['finance_access','worker_access','seller_access','seller_history_access','seller_program_enabled','seller_attribution_enabled','seller_commission_review_enabled','seller_ledger_enabled','seller_transfer_simulation_enabled','seller_manual_payout_enabled'];
-export function accessChanged(before,after){return !after||before.id!==after.id||before.role!==after.role||accessFlags.some(k=>Boolean(before[k])!==Boolean(after[k]));}
+export function accessChanged(before,after){return !after||before.id!==after.id||before.role!==after.role||Boolean(before.is_uat_superadmin)!==Boolean(after.is_uat_superadmin)||accessFlags.some(k=>Boolean(before[k])!==Boolean(after[k]));}
 export const VIEW_IDS=Object.freeze({orders:'orderLayout',finance:'financeView',audit:'auditView',team:'teamPanel',workspace:'workspaceView',support:'supportView',report:'reportView',business:'businessView',notifications:'notificationsView',account:'accountView',calendar:'calendarView',shop:'shopView',performance:'performanceView'});
 export function canOpenView(name,buttons){return Object.hasOwn(VIEW_IDS,name)&&Array.from(buttons).some(b=>!b.hidden&&b.dataset.view===name);}
 export function createNavigator({get,buttons,allowed,loaders}){
