@@ -7,6 +7,7 @@ test('V4 public API serves actual catalog and reports unconfigured login',async(
 test('V4 server calculates exact price and rejects manipulated quantities',()=>{assert.equal(estimateOrder('optiwindows',2).estimate,300000);assert.equal(estimateOrder('gta-heist',1).estimate,null);assert.equal(estimateOrder('missing',1),null);assert.equal(estimateOrder('optiwindows',100),null);assert.equal(estimateOrder('optiwindows','2'),null);});
 test('V4 private API fails closed without bindings or valid session',async()=>{assert.equal((await worker.fetch(req('/api/orders'),{})).status,503);const env={DB:{},PUBLIC_ORIGIN:'https://nexoraid.example'};assert.equal((await worker.fetch(req('/api/orders'),env)).status,401);assert.equal((await worker.fetch(req('/api/orders',{method:'POST',headers:{origin:'https://other.example'}}),env)).status,403);});
 test('V4 role escalation and status transitions are restricted',()=>{const id='123456789012345678';assert.equal(roleFor({id,role:'customer'},{OWNER_DISCORD_ID:id}),'owner');assert.equal(roleFor({id:'other',role:'worker'},{OWNER_DISCORD_ID:id}),'worker');assert.equal(mayTransition('worker','a','b','processing','completed'),false);assert.equal(mayTransition('worker','a','a','claimed','confirmed'),false);assert.equal(mayTransition('owner',null,'o','claimed','confirmed'),true);assert.equal(mayTransition('owner',null,'o','completed','processing'),false);});
+test('UAT Superadmin is Owner-equivalent only while maintenance is enabled',()=>{const id='uat-superadmin';const on={MAINTENANCE_MODE:'true',NEXORAID_UAT_SUPERADMIN_ID:id};const off={...on,MAINTENANCE_MODE:'false'};assert.equal(roleFor({id,role:'customer'},on),'owner');assert.equal(roleFor({id,role:'customer'},off),'customer');assert.equal(roleFor({id:'uat-other',role:'customer'},on),'customer');});
 test('V4 migration creates order and session tables',async()=>{const {DatabaseSync}=await import('node:sqlite');const {readFile}=await import('node:fs/promises');const db=new DatabaseSync(':memory:');db.exec(await readFile(new URL('../v4/migrations/0001_initial.sql',import.meta.url),'utf8'));const tables=db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(x=>x.name);for(const name of ['users','sessions','orders','audit_events'])assert.ok(tables.includes(name));db.close();});
 
 test('V4 interactive setup script passes shell syntax check',()=>{const result=bashSyntax(new URL('../v4/scripts/setup.sh',import.meta.url));assert.equal(result.status,0,result.stderr);});
@@ -337,15 +338,6 @@ test('combined release health requires closure, catalog and finance schema guard
 });
 
 test('owner role is exact and freshly verified; an untrusted stored owner role cannot elevate',()=>{const env={OWNER_DISCORD_ID:'111111111111111111'},u={id:'222222222222222222',role:'worker'};assert.equal(roleFor({id:'996796760112513127',role:'customer'},env),'owner');assert.equal(roleFor(u,env,{status:200,roles:['1488312583546212382']}),'owner');assert.equal(roleFor(u,env,{status:503,roles:['1488312583546212382']}),'worker');assert.equal(roleFor({...u,role:'owner'},env,{status:200,roles:['1511392414516903966']}),'customer');});
-
-test('UAT Superadmin is Owner-equivalent only while maintenance is enabled',()=>{
- const id='123456789012345678';
- const on={MAINTENANCE_MODE:'true',NEXORAID_UAT_SUPERADMIN_ID:id};
- const off={...on,MAINTENANCE_MODE:'false'};
- assert.equal(roleFor({id,role:'customer'},on),'owner');
- assert.equal(roleFor({id,role:'customer'},off),'customer');
- assert.equal(roleFor({id:'223456789012345678',role:'customer'},on),'customer');
-});
 
 test('exclusive dispatch worker scope excludes unassigned customer orders',async()=>{const {scopeFor}=await import('../v4/operations.mjs');assert.deepEqual(scopeFor({role:'worker',id:'w'},true),{where:'(o.customer_id=? OR o.assigned_to=?)',args:['w','w']});});
 
