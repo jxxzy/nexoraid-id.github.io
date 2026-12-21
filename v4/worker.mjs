@@ -28,7 +28,7 @@ import { collaboration } from './collaboration.mjs';
 import { customer,deviceLabel,createCheckout } from './customer.mjs';
 
 import { ticketQueue } from './ticket-queue.mjs';
-import { DISCORD_STAFF_ROLES,membershipMessage,discordWorkerRole,discordOwnerRole,explicitOwner,oauthGuildMember,workerRoleSyncStatements,guildMembership } from './membership.mjs';
+import { DISCORD_STAFF_ROLES,membershipMessage,discordWorkerRole,discordOwnerRole,explicitOwner,isUatSuperadmin,oauthGuildMember,workerRoleSyncStatements,guildMembership } from './membership.mjs';
 import { cashLedger } from './cash-ledger.mjs';
 import { completeTicketOrder } from './ticket-order-done.mjs';
 import { publicRateLimit } from './public-rate-limit.mjs';
@@ -81,7 +81,7 @@ async function session(r,env){
  const read=()=>env.DB.prepare('SELECT u.id,u.display_name,u.role AS base_role,'+teamRoleSql+' FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND NOT EXISTS(SELECT 1 FROM account_suspensions a WHERE a.user_id=u.id)').bind(digest,now()).first();
  const user=await read();
  if(!user)return null;
- if(explicitOwner(user.id,env))return {...user,role:'owner'};
+ if(explicitOwner(user.id,env))return {...user,role:'owner',...(isUatSuperadmin(user.id,env)?{is_uat_superadmin:true,privileged_role:'superadmin'}:{})};
  const capabilities=await resolveActorRole(user,env);
  // Recheck revocation, expiry, suspension and D1 grants after upstream lookup.
  const current=await read();
