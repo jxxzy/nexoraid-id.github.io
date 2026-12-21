@@ -39,7 +39,13 @@ export async function oauthGuildMember(id,token,request=fetch,timeoutMs=8000){
  if(!validId(id)||typeof token!=='string'||!token)return result(503,'NOT_CONFIGURED');
  return memberRequest(request,'https://discord.com/api/v10/users/@me/guilds/'+GUILD+'/member',{headers:{authorization:'Bearer '+token,accept:'application/json'},redirect:'manual'},id,true,timeoutMs);
 }
-export function explicitOwner(id,env){return validId(id)&&(id===ADDITIONAL_OWNER_ID||validId(env?.OWNER_DISCORD_ID)&&id===env.OWNER_DISCORD_ID);}
+// UAT Superadmin is an explicit, temporary Owner-equivalent identity. It is
+// intentionally available only while maintenance is ON, so it cannot be used
+// as a production account after public opening. No Discord role is inferred.
+export function isUatSuperadmin(id,env={}){
+ return validId(id)&&env.MAINTENANCE_MODE==='true'&&validId(env.NEXORAID_UAT_SUPERADMIN_ID)&&id===env.NEXORAID_UAT_SUPERADMIN_ID;
+}
+export function explicitOwner(id,env){return validId(id)&&(id===ADDITIONAL_OWNER_ID||validId(env?.OWNER_DISCORD_ID)&&id===env.OWNER_DISCORD_ID||isUatSuperadmin(id,env));}
 export function discordOwnerRole(membership){return membership?.status===200&&Array.isArray(membership.roles)&&membership.roles.includes(OWNER_ROLE_ID);}
 export function discordWorkerRole(membership){return membership?.status===200&&Array.isArray(membership.roles)&&membership.roles.includes(WORKER)&&!discordOwnerRole(membership);}
 export function workerRoleSyncStatements(db,id,verified,t,persistent=false){
