@@ -40,7 +40,8 @@ const cookie=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameS
 const getCookie=(r,name)=>r.headers.get('Cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1)||'';
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),n=>n.toString(16).padStart(2,'0')).join('');
 const random=()=>crypto.randomUUID()+crypto.randomUUID();
-const validSessionToken=token=>/^(?:p1\.)?[a-f0-9-]{72}$/.test(token);
+const validSessionToken=token=>/^(?:(?:p1|uat)\.)?[a-f0-9-]{72}$/.test(token);
+const validUatSessionToken=token=>/^uat\.[a-f0-9-]{72}$/.test(token);
 const uatUsername=/^[A-Za-z0-9._-]{3,64}$/;
 const uatHash=/^pbkdf2-sha256\$\d{5,6}\$[A-Za-z0-9_-]{16,128}\$[A-Za-z0-9_-]{32,128}$/;
 const uatSecretBytes=value=>{try{const raw=atob(value.replaceAll('-','+').replaceAll('_','/')+'='.repeat((4-value.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0));}catch{return null;}};
@@ -300,7 +301,7 @@ async function handle(r,env){
   const valid=credentials.username===env.NEXORAID_UAT_USERNAME&&await verifyUatPassword(credentials.password,env.NEXORAID_UAT_PASSWORD_HASH);
   if(!valid)return err('Kredensial UAT tidak valid.',401);
   if(await env.DB.prepare('SELECT 1 AS suspended FROM account_suspensions WHERE user_id=?').bind(accountId).first())return err('Akun UAT ditangguhkan.',403);
-  const token=random(),sessionHash=await hash(token),t=now(),age=4*60*60;
+  const token='uat.'+random(),sessionHash=await hash(token),t=now(),age=4*60*60;
   try{await env.DB.batch([
    env.DB.prepare("INSERT INTO users(id,display_name,role,created_at) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET display_name=excluded.display_name,role='customer'").bind(accountId,'NEXORAID UAT Superadmin','customer',t),
    env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(accountId),
@@ -376,7 +377,11 @@ async function handle(r,env){
   }
   return redirect('/',[...names.map(n=>cookie(n,'',0)),cookie('nexo_session',s,age)]);
  }
- if(env.MAINTENANCE_MODE==='true'&&!['GET','HEAD'].includes(m)&&!['/api/auth/logout','/api/auth/logout-all'].includes(p)){const response=err('Sistem sedang dalam pemeliharaan. Tidak ada perubahan yang disimpan.',503);response.headers.set('x-nexo-maintenance-fence','1');return response;}
+ const maintenanceMutation=env.MAINTENANCE_MODE==='true'&&!['GET','HEAD'].includes(m)&&!['/api/auth/logout','/api/auth/logout-all'].includes(p);
+ const maintenanceFence=()=>{const response=err('Sistem sedang dalam pemeliharaan. Tidak ada perubahan yang disimpan.',503);response.headers.set('x-nexo-maintenance-fence','1');return response;};
+ // Preserve the pre-auth fail-closed boundary. Only a valid session token is
+ // allowed to reach the session lookup that can identify Superadmin UAT.
+ if(maintenanceMutation&&!bot&&!validUatSessionToken(getCookie(r,'nexo_session')))return maintenanceFence();
  // Logout remains possible after expiration or revocation, with the origin check above.
  if(!bot&&p==='/api/auth/logout'&&m==='POST'){
   const token=getCookie(r,'nexo_session');
@@ -386,6 +391,9 @@ async function handle(r,env){
   return response;
  }
  const user=bot?botUser:await session(r,env);
+ // The internal Superadmin is the only authenticated actor allowed to run
+ // mutation/UAT flows during maintenance. Everyone else remains fail-closed.
+ if(maintenanceMutation&&!user?.is_uat_superadmin)return maintenanceFence();
  if(!user)return err('Silakan masuk melalui Discord.',401);
  if(botOwnerOrderAction&&user.role!=='owner')return err('Khusus Owner.',403);
  if(p==='/api/auth/refresh'&&m==='POST'&&!bot){

@@ -26,6 +26,8 @@ test('internal Superadmin UAT login is maintenance-only and Owner-equivalent',as
  const login=await worker.fetch(new Request(origin+'/api/auth/uat',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({username:'superadmin-uat',password})}),env);
  assert.equal(login.status,200);const session=login.headers.getSetCookie().find(x=>x.startsWith('nexo_session='));assert.ok(session);
  const me=await worker.fetch(new Request(origin+'/api/me',{headers:{cookie:session.split(';')[0]}}),env);const data=await me.json();assert.equal(me.status,200);assert.equal(data.user.role,'owner');assert.equal(data.user.is_uat_superadmin,true);assert.equal(data.user.privileged_role,'superadmin');
+ const privilegedMutation=await worker.fetch(new Request(origin+'/api/customer/saved',{method:'POST',headers:{origin,'content-type':'application/json',cookie:session.split(';')[0]},body:JSON.stringify({saved:true,service_id:'gta-nexo-spark'})}),env);
+ assert.equal(privilegedMutation.status,200);
  const off={...env,MAINTENANCE_MODE:'false'};
  assert.equal((await worker.fetch(new Request(origin+'/api/me',{headers:{cookie:session.split(';')[0]}}),off)).status,401);
  assert.equal((await worker.fetch(new Request(origin+'/api/auth/uat',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({username:'superadmin-uat',password})}),off)).status,404);
