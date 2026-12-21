@@ -75,6 +75,9 @@ jobs:
       AUTO_FIXED_INVOICE_ENABLED: ${{ vars.AUTO_FIXED_INVOICE_ENABLED || 'true' }}
       OWNER_DISCORD_ID: ${{ vars.OWNER_DISCORD_ID }}
       DISCORD_CLIENT_ID: ${{ vars.DISCORD_CLIENT_ID }}
+      NEXORAID_UAT_SUPERADMIN_ID: ${{ vars.NEXORAID_UAT_SUPERADMIN_ID || '' }}
+      NEXORAID_UAT_USERNAME: ${{ vars.NEXORAID_UAT_USERNAME || '' }}
+      NEXORAID_UAT_PASSWORD_HASH: ${{ secrets.NEXORAID_UAT_PASSWORD_HASH || '' }}
       DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
       DISCORD_MEMBERSHIP_BOT_TOKEN: ${{ secrets.DISCORD_MEMBERSHIP_BOT_TOKEN }}
       NEXORAID_TICKET_MACHINE_KEY: ${{ secrets.NEXORAID_TICKET_MACHINE_KEY }}
@@ -115,6 +118,12 @@ jobs:
               exit 1
             fi
           done
+          if [ -n "$NEXORAID_UAT_SUPERADMIN_ID$NEXORAID_UAT_USERNAME$NEXORAID_UAT_PASSWORD_HASH" ]; then
+            if [ -z "$NEXORAID_UAT_SUPERADMIN_ID" ] || [ -z "$NEXORAID_UAT_USERNAME" ] || [ -z "$NEXORAID_UAT_PASSWORD_HASH" ]; then
+              echo "::error::UAT Superadmin requires ID, username and password hash together."
+              exit 1
+            fi
+          fi
           npm test
           SITE_URL="$PUBLIC_ORIGIN" npm run build
           node v4/scripts/prepare.mjs
@@ -160,7 +169,7 @@ jobs:
           umask 077
           secret_file="$(mktemp)"
           trap 'rm -f -- "$secret_file"' EXIT
-          node --input-type=module -e 'process.stdout.write(JSON.stringify({DISCORD_CLIENT_SECRET:process.env.DISCORD_CLIENT_SECRET,DISCORD_MEMBERSHIP_BOT_TOKEN:process.env.DISCORD_MEMBERSHIP_BOT_TOKEN,NEXORAID_TICKET_MACHINE_KEY:process.env.NEXORAID_TICKET_MACHINE_KEY,NEXORAID_BOT_API_KEY:process.env.NEXORAID_BOT_API_KEY,...(process.env.NEXORAID_WEB_ERROR_WEBHOOK_URL?{NEXORAID_WEB_ERROR_WEBHOOK_URL:process.env.NEXORAID_WEB_ERROR_WEBHOOK_URL}:{}),...(process.env.WORKER_WHATSAPP_CONTACTS?{WORKER_WHATSAPP_CONTACTS:process.env.WORKER_WHATSAPP_CONTACTS}:{})}))' > "$secret_file"
+          node --input-type=module -e 'process.stdout.write(JSON.stringify({DISCORD_CLIENT_SECRET:process.env.DISCORD_CLIENT_SECRET,DISCORD_MEMBERSHIP_BOT_TOKEN:process.env.DISCORD_MEMBERSHIP_BOT_TOKEN,NEXORAID_TICKET_MACHINE_KEY:process.env.NEXORAID_TICKET_MACHINE_KEY,NEXORAID_BOT_API_KEY:process.env.NEXORAID_BOT_API_KEY,...(process.env.NEXORAID_UAT_PASSWORD_HASH?{NEXORAID_UAT_PASSWORD_HASH:process.env.NEXORAID_UAT_PASSWORD_HASH}:{}),...(process.env.NEXORAID_WEB_ERROR_WEBHOOK_URL?{NEXORAID_WEB_ERROR_WEBHOOK_URL:process.env.NEXORAID_WEB_ERROR_WEBHOOK_URL}:{}),...(process.env.WORKER_WHATSAPP_CONTACTS?{WORKER_WHATSAPP_CONTACTS:process.env.WORKER_WHATSAPP_CONTACTS}:{})}))' > "$secret_file"
           bash v4/scripts/wrangler-safe.sh deploy --dry-run --config v4/.generated/wrangler.json --secrets-file "$secret_file"
           bash v4/scripts/require-current-release.sh
           unset GH_TOKEN
