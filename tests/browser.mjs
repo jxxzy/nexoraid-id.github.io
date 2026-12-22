@@ -445,6 +445,14 @@ try{
      assert.equal(await shortPage.locator('#featuredServices article').count(),4);
     }finally{releaseCatalog();}
     await shortPage.unroute('**/api/catalog');await shortPage.unroute('**/api/me');
+    // WEB-091: an orderable on-demand rental must expose its public
+    // availability status on the detail page without private capacity.
+    await shortScreen.route('**/api/catalog',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{catalog_revision:1,services:services.map(s=>s.id==='cherax-rental-standard'?{id:s.id,price:s.price,enabled:true,availability:'available',fulfillment_mode:'on_demand'}:{id:s.id,price:s.price,enabled:true})}}));
+    await shortPage.goto(MARKETPLACE_ORIGIN+'/detail.html?id=cherax-rental-standard',{waitUntil:'domcontentloaded'});
+    await shortPage.locator('[data-service-availability]').waitFor();
+    assert.match(await shortPage.locator('[data-service-availability]').innerText(),/Tersedia untuk dipesan/);
+    assert.doesNotMatch(await shortPage.locator('[data-service-availability]').innerText(),/\\d+\\s*(?:unit|stok)/i);
+    await shortScreen.unroute('**/api/catalog');
     // Real-phone regression: first viewport must start with hero, not an
     // asynchronously injected notice clipped by the fixed navigation.
     await shortPage.setViewportSize({width:390,height:700});
