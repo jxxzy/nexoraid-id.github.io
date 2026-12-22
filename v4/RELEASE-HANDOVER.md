@@ -1,5 +1,24 @@
 # NEXORAID / HYPEBOTX — CURRENT RELEASE HANDOVER
 
+## Current checkpoint — 22 December 2026 WIB (verification rerun)
+
+- Re-ran `npm run check`: **1,876/1,876** passed; build produced **514 pages** and verified **16,453 local links/assets**.
+- Re-ran Chromium browser acceptance using isolated fixtures for all five roles: Owner, Management, Penjoki, Penjual and Pelanggan. Role menus, mobile/desktop layouts, checkout recovery, catalog images, customer isolation, communication, calendar, attachments, support/review, reports, closure fences, revoked sessions and backend E2E passed.
+- Public smoke passed all **501 generated service detail pages at four viewport widths**, dynamic product navigation, cart restoration, offline checkout guard, legacy URL and static fallback.
+- These checks close no live/protected acceptance by themselves. The exact 12 protected blockers remain `D22, H05, H08, I17, J33, K02, K03, K30, K35, K36, K37, K46`; maintenance stays ON and no production test data or secret was used.
+- The 553 register remains **380 not individually closed**: 333 technical/evidence rows and 47 policy/duplicate/design dispositions. The current 1,876-test and browser results are evidence for exact source paths, not automatic promotion of all register rows.
+
+## Current checkpoint — 22 December 2026 WIB (full local regression and UAT audit)
+
+- Re-ran the current website tree after the maintenance-only Superadmin UAT implementation: Node `1,876/1,876` passed; Python recovery/schema/backup/traceability suites all passed; `npm run build` produced 514 pages and verified 16,453 local links/assets.
+- Browser acceptance passed for all five role fixtures, mobile/desktop dashboard flows, checkout recovery, catalog images, customer isolation, communication, calendar, attachments, support/review, reports, closure fences, revoked sessions, and five-role backend E2E. The public smoke pass checked all 501 generated service detail pages at four viewport widths, dynamic product navigation, cart restoration/offline checkout guard, mobile layouts, legacy origin and no-JavaScript fallback.
+- The internal Superadmin UAT path is implemented and isolated-test verified. It is explicitly maintenance-only, Owner-equivalent only while `MAINTENANCE_MODE=true`, audited, rate-limited, and rejected when maintenance is disabled. No plaintext credential or hash is stored in source.
+- Fixed the cross-origin UAT login path: a static GitHub Pages login now hands off to the canonical Worker login page before credentials are submitted, avoiding the Worker origin fence and ensuring the password never crosses origins. The Worker form posts only to its own origin and redirects to its own portal. Added a regression; full Node suite remains green after this change.
+- Current formal acceptance remains `333 T / 23 L / 17 B` with 12 active protected blockers: `D22, H05, H08, I17, J33, K02, K03, K30, K35, K36, K37, K46`. Automated/local green results do not close live transaction, credential-rotation, deployment-governance, traceability, historical-retention, or Owner-signoff evidence.
+- Production remains protected: schema 37 and health/deploy checks are green, but maintenance is ON, public launch is not authorized, and live `uat_login_enabled` is still false until the three UAT environment values are deliberately configured. No production test data, migration bypass, maintenance toggle, or secret exposure was performed.
+- Exact live deploy readback: GitHub Actions run `50962708623` / release `8ff880b75ab17706ef82fb176b8c50c566695504` completed successfully with all four jobs green and exact production migration inventory 37, but the same verification reports `rotation_verified=false`, `actual_transaction_uat_verified=false`, and `public_launch_verified=false`. The live production gates remain protected and unresolved.
+- Exact current bot counterpart readback: `jxxzy/nexoraid-bot` `main` is `6240c2db518063ea8560a616d97405dd6736daa0`; Bot CI run `50844865177` passed `1,374/1,374`, cross-repository finance/ticket UAT `50844865103` passed, and dependency audit `50844864956` found 0 vulnerabilities. Railway drift configuration was completed with repository variables and secret `RAILWAY_DRIFT_TOKEN`; manual run `50993958280` (`#68`) completed `drift` successfully and produced the `railway-release-drift` artifact. GitHub branch protection for bot `main` was then created and the settings page confirmed `main — Currently applies to 1 branch`, with PR review, required `test` check, conversation resolution, and administrator-bypass prohibition configured. This closes the bot protection and skipped-drift governance gaps; it does not close the unrelated live acceptance blockers.
+
 ## Current checkpoint — 18 December 2026 22:45 WIB
 
 - Full cross-conversation/current-provider audit is recorded in [AUDIT-CURRENT-2026-12-18.md](AUDIT-CURRENT-2026-12-18.md).

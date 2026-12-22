@@ -6,6 +6,13 @@
 
 This file supersedes older release summaries for the provider observations below. It does not promote aggregate CI into production acceptance.
 
+## Verification rerun — 22 December 2026 WIB
+
+- `npm run check`: **1,876/1,876 tests passed**; build produced **514 pages** and verified **16,453 local links/assets**.
+- Chromium browser smoke: all five role fixtures passed — Owner, Management, Penjoki, Penjual and Pelanggan — with no page errors in the controlled fixture.
+- Browser acceptance also passed checkout recovery, catalog image flow, customer isolation, communication privacy, calendar, attachments, support/review, reports, closure fences, revoked sessions, five-role backend E2E, 501 generated service pages at four viewport widths, dynamic product navigation, cart restoration, offline checkout guard, legacy URL and static fallback.
+- These results strengthen code/UI evidence only. They do not create production transactions, rotate credentials, approve protected deployment, or close Owner acceptance.
+
 ## Verified source and deployment state
 
 | Surface | Current source / deployment | Result |
