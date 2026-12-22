@@ -17,8 +17,8 @@ This file supersedes older release summaries for the provider observations below
 
 | Surface | Current source / deployment | Result |
 |---|---|---|
-| Website GitHub `main` | `d017fe7b992498df0e33f801fbec2fc1a5386cfd` | Pages CI success; V4 deploy is waiting for protected approval |
-| Cloudflare Worker `nexoraid-v4` | `RELEASE_SHA=8ff880b75ab17706ef82fb176b8c50c566695504` | One commit behind website `main` |
+| Website runtime/source `main` | `d017fe7b992498df0e33f801fbec2fc1a5386cfd` | Runtime head; current `main` tip `9f313668` is documentation-only |
+| Cloudflare Worker `nexoraid-v4` | `RELEASE_SHA=8ff880b75ab17706ef82fb176b8c50c566695504` | One runtime commit behind website source `main`; protected deploy still pending |
 | Cloudflare D1 | `nexoraid-v4-fresh-20261205-47385363389` | Migration ledger reaches `0037_payment_recovery.sql` |
 | Worker maintenance | `MAINTENANCE_MODE=true` | Public launch remains fenced |
 | Bot GitHub/Railway | `6240c2db518063ea8560a616d97405dd6736daa0` | Railway deployment and `main` are aligned; latest drift check passed |
