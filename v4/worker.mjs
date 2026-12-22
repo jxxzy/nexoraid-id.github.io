@@ -54,7 +54,16 @@ export function uatAuthConfigured(env={}){
 }
 export async function verifyUatPassword(password,encoded){
  if(typeof password!=='string'||password.length<1||password.length>256||typeof encoded!=='string'||!uatHash.test(encoded))return false;
- const [scheme,rawIterations,saltValue,digestValue]=encoded.split('
+ const [scheme,rawIterations,saltValue,digestValue]=encoded.split(String.fromCharCode(36));
+ const iterations=Number(rawIterations),salt=uatSecretBytes(saltValue),expected=uatSecretBytes(digestValue);
+ if(scheme!=='pbkdf2-sha256'||!Number.isInteger(iterations)||iterations<100000||iterations>600000||!salt||salt.length<12||!expected||expected.length!==32)return false;
+ try{
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),{name:'PBKDF2'},false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations,hash:'SHA-256'},key,256);
+  if(constantEqual(new Uint8Array(bits),expected))return true;
+ }catch{}
+ try{return constantEqual(await nodePbkdf2Bytes(password,salt,iterations),expected);}catch{return false;}
+}
 async function uatLoginRateLimit(db,id,t=now()){
  const bucket=Math.floor(t/60);
  const result=await db.prepare('INSERT INTO api_rate_limits VALUES(?,?,1) ON CONFLICT(user_id,bucket) DO UPDATE SET hits=hits+1 WHERE hits<10').bind(id,bucket).run();
