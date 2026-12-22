@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import worker from '../v4/worker.mjs';
 const origin='https://nexoraid.example';
 test('maintenance blocks new OAuth login and callback before provider or session writes',async()=>{
@@ -29,4 +30,12 @@ test('public login status and server-rendered maintenance avoid DB and OAuth',as
  const existing=await worker.fetch(new Request(origin+'/portal.html',{headers:{cookie:'nexo_session='+'a'.repeat(72)}}),env);assert.equal(existing.status,200);
  const auth=await worker.fetch(new Request(origin+'/api/auth/login',{headers:{accept:'text/html'}}),env);assert.equal(auth.status,303);assert.equal(auth.headers.get('location'),'/login.html');assert.equal(auth.headers.getSetCookie().length,2);
  const open=await worker.fetch(new Request(origin+'/login.html'),{...env,MAINTENANCE_MODE:'false'});assert.match(await open.text(),/data-login-state="ready"/);
+});
+
+test('maintenance UAT form always targets the Worker API from a static host',async()=>{
+ const source=await readFile(new URL('../v4/login-status.mjs',import.meta.url),'utf8');
+ assert.match(source,/location\.origin!==origin\)\{location\.assign\(origin\+'\/login\.html\?uat=1'/);
+ assert.match(source,/fetch\(origin\+'\/api\/auth\/uat'/);
+ assert.match(source,/location\.assign\(origin\+'\/portal\.html'/);
+ assert.doesNotMatch(source,/fetch\('\/api\/auth\/uat'/);
 });

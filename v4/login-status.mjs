@@ -6,10 +6,11 @@ function ensureUatForm(){
  if(!host||document.getElementById('uatLogin'))return;
  const box=document.createElement('div');box.id='uatLogin';box.className='login-card';box.hidden=true;box.innerHTML='<p class="eyebrow">MAINTENANCE UAT</p><h2>Superadmin UAT</h2><p>Akun internal untuk testing dan UAT. Akses otomatis ditutup saat maintenance OFF.</p><form id="uatForm" autocomplete="off"><label class="login-help" for="uatUsername">Username</label><input id="uatUsername" name="username" required minlength="3" maxlength="64" autocomplete="username"><label class="login-help" for="uatPassword">Password</label><input id="uatPassword" name="password" type="password" required minlength="1" maxlength="256" autocomplete="current-password"><button class="discord-login" type="submit"><span>Masuk Superadmin UAT</span><span aria-hidden="true">↗</span></button><p id="uatStatus" class="login-help" role="status" aria-live="polite"></p></form>';
  host.append(box);
- box.querySelector('form').addEventListener('submit',async event=>{
+  box.querySelector('form').addEventListener('submit',async event=>{
   event.preventDefault();const status=box.querySelector('#uatStatus'),button=box.querySelector('button');
+  if(location.origin!==origin){location.assign(origin+'/login.html?uat=1');return;}
   const username=box.querySelector('#uatUsername').value,password=box.querySelector('#uatPassword').value;button.disabled=true;status.textContent='Memverifikasi akun UAT...';
-  try{const response=await fetch('/api/auth/uat',{method:'POST',headers:{'content-type':'application/json'},credentials:'include',body:JSON.stringify({username,password})});const value=await response.json().catch(()=>null);if(!response.ok)throw Error(value?.error||'Login UAT gagal.');location.assign('/portal.html');}
+  try{const response=await fetch(origin+'/api/auth/uat',{method:'POST',headers:{'content-type':'application/json'},credentials:'include',body:JSON.stringify({username,password})});const value=await response.json().catch(()=>null);if(!response.ok)throw Error(value?.error||'Login UAT gagal.');location.assign(origin+'/portal.html');}
   catch(error){status.textContent=error.message||'Login UAT gagal.';button.disabled=false;}
  });
 }
