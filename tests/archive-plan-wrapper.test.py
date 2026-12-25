@@ -1,9 +1,14 @@
-import pathlib,unittest,subprocess
+import pathlib,unittest,subprocess,shutil
 ROOT=pathlib.Path(__file__).resolve().parents[1]
+def _bash():
+    for candidate in (r"C:\Program Files\Git\bin\bash.exe", r"C:\Program Files (x86)\Git\bin\bash.exe"):
+        if pathlib.Path(candidate).exists():
+            return candidate
+    return shutil.which("bash") or "bash"
 class ArchivePlanTests(unittest.TestCase):
     def test_owner_wrapper_syntax_and_explicit_target_only_apply(self):
         file=ROOT/"v4/scripts/codespaces-archive-plan.sh"
-        subprocess.run(["bash","-n",str(file)],check=True)
+        subprocess.run([_bash(),"-n",str(file)],check=True)
         s=file.read_text()
         for marker in ("ARCHIVE-READY","--orders 5 --claims 2",".opening_amount=0","--reuse-prepared","--print-live-target","PRIVATE-REVIEW.json","--resume","Resuming previously confirmed private archive plan"):
             self.assertIn(marker,s)

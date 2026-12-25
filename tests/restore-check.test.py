@@ -1,5 +1,6 @@
 """Synthetic nonempty restore regression. No production records or network."""
 import importlib.util
+from contextlib import closing
 import pathlib
 import sqlite3
 import tempfile
@@ -337,10 +338,10 @@ class RecoveryDrill(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="nexoraid-recovery-drill-") as tmp:
             root = pathlib.Path(tmp)
             backup_path = root / "before-upgrade.sqlite"
-            with sqlite3.connect(backup_path) as backup:
+            with closing(sqlite3.connect(backup_path)) as backup:
                 source.backup(backup)
-            with sqlite3.connect(root / "candidate.sqlite") as candidate:
-                with sqlite3.connect(backup_path) as backup:
+            with closing(sqlite3.connect(root / "candidate.sqlite")) as candidate:
+                with closing(sqlite3.connect(backup_path)) as backup:
                     backup.backup(candidate)
                 candidate.execute("PRAGMA foreign_keys=ON")
                 migrations = [p for p in sorted((ROOT / "v4/migrations").glob("*.sql"))
@@ -373,8 +374,8 @@ class RecoveryDrill(unittest.TestCase):
                 candidate_dump = "\n".join(candidate.iterdump())
                 with self.assertRaisesRegex(ValueError, "Source snapshot mismatch"):
                     restore.verify(candidate_dump, upgraded)
-            with sqlite3.connect(root / "recovered.sqlite") as recovered:
-                with sqlite3.connect(backup_path) as backup:
+            with closing(sqlite3.connect(root / "recovered.sqlite")) as recovered:
+                with closing(sqlite3.connect(backup_path)) as backup:
                     backup.backup(recovered)
                 self.assertEqual(recovered.execute("PRAGMA integrity_check").fetchall(), [("ok",)])
                 self.assertEqual(recovered.execute("PRAGMA foreign_key_check").fetchall(), [])
