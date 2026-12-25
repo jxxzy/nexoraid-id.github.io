@@ -2,11 +2,10 @@
   "generated_at": "2026-12-25",
   "total": 553,
   "counts": {
-    "FIXED_VERIFIED": 236,
+    "FIXED_VERIFIED": 237,
     "POLICY_DISPOSITION": 64,
     "FIXED_NEEDS_LIVE": 64,
     "OPEN_DEFECT": 60,
-    "INSUFFICIENT_EVIDENCE": 1,
     "NOT_REPRODUCIBLE": 101,
     "DUPLICATE": 27
   },
@@ -255,14 +254,14 @@
     },
     {
       "fix_proposal": "",
-      "gap_or_repro": "Source fixed in v4/portal.mjs:363-366,452,499 (pre-send saveCheckoutDraft throws; persistDraft toasts) and Playwright E2E exists at tests/portal-backend-e2e.mjs:338-356, but no node --test unit test covers real Storage failure and browser.mjs was not run.",
+      "gap_or_repro": "",
       "id": "WEB-023",
       "live_blocker": "Run Playwright Chromium suite (tests/browser.mjs -> portal-backend-e2e.mjs) or add node --test coverage for Storage failure.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/portal.mjs:363-366,452,499 calls throwing saveCheckoutDraft() pre-send; persistDraft() emits toast on catch.",
-      "test_evidence": "tests/portal-backend-e2e.mjs:338-356 tests QuotaExceededError retry in Chromium (not executed); web-audit-portal-regression.test.mjs mocks it.",
-      "verdict": "INSUFFICIENT_EVIDENCE"
+      "test_evidence": "Official tests/browser.mjs (Chrome, 2026-12-25, EXIT=0, 2m47s): Cart retry storage failure preserves original pending key and replays without creating a duplicate; all 501 service pages & 5 roles passed.",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -6094,5 +6093,6 @@
       "test_evidence": "src/tests/apiTransportContract.test.js: 'actor upstream 5xx cancels body without waiting for stalled cancellation' (11/11 passed); ticketMachineTransport.test.js (11/11 passed)",
       "verdict": "FIXED_VERIFIED"
     }
-  ]
+  ],
+  "updated_at": "2026-12-26"
 }
