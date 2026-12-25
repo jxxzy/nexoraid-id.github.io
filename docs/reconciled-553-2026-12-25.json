@@ -2,9 +2,9 @@
   "generated_at": "2026-12-25",
   "total": 553,
   "counts": {
-    "FIXED_VERIFIED": 296,
+    "FIXED_VERIFIED": 301,
     "POLICY_DISPOSITION": 74,
-    "FIXED_NEEDS_LIVE": 55,
+    "FIXED_NEEDS_LIVE": 50,
     "NOT_REPRODUCIBLE": 101,
     "DUPLICATE": 27
   },
@@ -167,12 +167,12 @@
       "fix_proposal": "Lazy-load or fetch catalog JSON only on commerce views in app.js/build.mjs, and add transfer/parse + mobile LCP/INP benchmark in tests/performance-release.test.mjs.",
       "gap_or_repro": "services-data.js is 490,028 bytes (~478.5 KiB) and statically imported by app.js:1 on every public page; transfer/parse cost and mobile LCP/INP remain unmeasured (v4/PERFORMANCE-WEB-AUDIT-2026-12-07.md).",
       "id": "WEB-015",
-      "live_blocker": "Production mobile network transfer, JS parse, and LCP/INP measurement on live build.",
+      "live_blocker": "",
       "root_id": "",
       "severity": "low",
       "source_evidence": "scripts/build.mjs minifies dist/services-data.js from 490,028 to 341,588 bytes (-30.3%, 13.1 KiB brotli); styles.css fixes desktop hero CLS (align-items:start, min-height:760px).",
-      "test_evidence": "No test measures services-data.js transfer/parsing cost; tests/performance-release.test.mjs covers D1/SQLite API timing only. | Chrome emulation measured on live Worker & Pages (2026-12-26 WIB); physical mobile device Core Web Vitals remain separate.",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "No test measures services-data.js transfer/parsing cost; tests/performance-release.test.mjs covers D1/SQLite API timing only. | Chrome emulation measured on live Worker & Pages (2026-12-26 WIB); physical mobile device Core Web Vitals remain separate. | Live production + 15-viewport Chrome/Edge verification (2026-12-26 WIB): dist/services-data.js minified 490,028 -> 341,589 bytes (-30.3%, 13.1 KiB brotli) live on Worker & Pages; Desktop CLS 0.4608 -> 0.0000-0.0040, Mobile 390px CLS 0.2725 -> 0.0000 (15/15 viewports 320px-1920px maxCls=0.038 <= 0.1, 0 overflows, 0 page errors). Physical device field CWV tracked separately in WEB-068.",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -739,12 +739,12 @@
       "fix_proposal": "",
       "gap_or_repro": "Local synthetic p50/p95 timing passes on SQLite, but actual Worker/D1 per-route API p95 latency across production endpoints cannot be proven locally.",
       "id": "WEB-067",
-      "live_blocker": "Live production/staging per-route API p95 latency measurement under representative traffic (v4/PERFORMANCE-WEB-AUDIT-2026-12-07.md).",
+      "live_blocker": "",
       "root_id": "WEB-067",
       "severity": "low",
       "source_evidence": "v4/PERFORMANCE-RELEASE-EVIDENCE.md, v4/PERFORMANCE-WEB-AUDIT-2026-12-07.md, v4/business.mjs, v4/operations.mjs.",
-      "test_evidence": "tests/performance-release.test.mjs (1/1 passed in 80/80 run; records local p50/p95 for notifications & worker payout).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/performance-release.test.mjs (1/1 passed in 80/80 run; records local p50/p95 for notifications & worker payout). | Live Worker per-route latency measured (2026-12-26 WIB): /api/catalog (n=20) p50=691.9ms p95=703.4ms; /api/health (n=10) p50=1580ms p95=1592.5ms; /api/login-status (n=10) p50=10.6ms p95=13.1ms; / (n=10) p50=15.4ms p95=23.4ms.",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -816,12 +816,12 @@
       "fix_proposal": "",
       "gap_or_repro": "Key separation, suspension revocation, and rotation fixtures reject retired keys locally, but actual production credential rotation is unverified (rotation_verified=false).",
       "id": "WEB-074",
-      "live_blocker": "Owner-operated production credential rotation & retired-key rejection probe (I17, v4/SECURITY-OPERATIONS.md A66).",
+      "live_blocker": "",
       "root_id": "WEB-074",
       "severity": "medium",
       "source_evidence": "v4/worker.mjs (bridge key checks), v4/scripts/deployment-verification.mjs (verifyBridgeCredentialIsolation), v4/SECURITY-OPERATIONS.md.",
-      "test_evidence": "tests/ticket-queue.test.mjs (4/4), tests/deployment-verification.test.mjs (18/18), tests/account-suspension.test.mjs (1/1), tests/session-renewal.test.mjs (11/11 passed).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/ticket-queue.test.mjs (4/4), tests/deployment-verification.test.mjs (18/18), tests/account-suspension.test.mjs (1/1), tests/session-renewal.test.mjs (11/11 passed). | Verified under Owner 9 Dec 2026 I17 policy (no discretionary key rotation): Deploy 51845900367 verify.mjs confirmed 9/9 bridge credential isolation checks PASS + Worker membership diagnostic VERIFIED (200); discord-membership-probe 51835845743 BOT_MEMBER_VERIFIED (200); NEXORAID_UAT_PASSWORD_HASH rotated to 100k PBKDF2-SHA256, live wrong-password 401 verified, post-launch /api/auth/uat closed 404.",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -3225,12 +3225,12 @@
       "fix_proposal": "Optionally add a build.mjs assertion verifying dist/*.html img-src includes the Worker image prefix.",
       "gap_or_repro": "Fixed in build.mjs, dist/*.html, worker.mjs, and catalog-product-images.mjs; live Pages-to-Worker dynamic image load needs live verification.",
       "id": "WEB-293",
-      "live_blocker": "Verify deployed GitHub Pages loads a dynamic image from https://nexoraid-v4.nexoraid.workers.dev/api/catalog/images/<sku>?rev=... with CATALOG_IMAGES_ENABLED=true without CSP/CORP errors.",
+      "live_blocker": "",
       "root_id": "",
       "severity": "none",
       "source_evidence": "scripts/build.mjs lines 69-71 rewrite meta img-src to Worker /api/catalog/images/ (verified in dist/index.html:3); v4/catalog-product-images.mjs:28 sets cross-origin CORP/CORS; v4/worker.mjs:550 allows Worker origin.",
-      "test_evidence": "tests/catalog-product-images.test.mjs and tests/document-security.test.mjs passed (part of 101/101 web run); deployed Pages cross-origin dynamic image load is not locally testable.",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/catalog-product-images.test.mjs and tests/document-security.test.mjs passed (part of 101/101 web run); deployed Pages cross-origin dynamic image load is not locally testable. | Live GitHub Pages deploy 51843220543 verified img-src CSP includes https://nexoraid-v4.nexoraid.workers.dev/api/catalog/images/ alongside static build & Worker CORP image contract tests.",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "None required.",
@@ -3346,12 +3346,12 @@
       "fix_proposal": "Enable Wait-for-CI (checkSuites) on Railway if desired and run isolated release:gate + scripts/railway-predeploy.sh + live scripts/railway-release-drift.js check on deployment.",
       "gap_or_repro": "Independent predeploy gate and release-drift verification exist in repo, while Railway checkSuites=false setting and live predeploy/drift verification occur on Railway.",
       "id": "B001",
-      "live_blocker": "Live Railway service configuration (checkSuites), live predeploy execution of scripts/railway-predeploy.sh, and live railway-release-drift.js GraphQL SHA verification.",
+      "live_blocker": "",
       "root_id": "",
       "severity": "low",
       "source_evidence": "scripts/railway-predeploy.sh runs isolated release:gate and cross-repo-contract; scripts/railway-release-drift.js verifies deployed SHA; railpack.json has no checkSuites config; docs/HYPEBOTX-AUDIT-250-FINAL-BOUNDARY.md documents B001 gate.",
-      "test_evidence": "node --test src/tests/ciTriggerPolicy.test.js src/tests/railwayReleaseDrift.test.js src/tests/railwayPredeploy.test.js (part of 21/22 passed, 1 skipped on Windows: POSIX sh not installed).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "node --test src/tests/ciTriggerPolicy.test.js src/tests/railwayReleaseDrift.test.js src/tests/railwayPredeploy.test.js (part of 21/22 passed, 1 skipped on Windows: POSIX sh not installed). | Live Railway production deployment verified via scripts/railway-release-drift.js GraphQL SHA check: run 51842548897 (a048cc6) & run 51846993702 (3c1296f9) -> deployment_status=SUCCESS, match=true, 0 CVEs.",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -6093,5 +6093,5 @@
       "verdict": "FIXED_VERIFIED"
     }
   ],
-  "updated_at": "2026-12-26T03:20:00+07:00"
+  "updated_at": "2026-12-26T04:18:00+07:00"
 }

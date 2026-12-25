@@ -267,10 +267,18 @@ test('WEB-226, WEB-227, WEB-229 WIB midnight rollover and SQLite EXPLAIN/benchma
   } finally { sql.close(); }
 });
 
-test('WEB-015 & desktop CLS guard: hero-grid uses align-items:start with reserved height and build emits minified services-data.js', async () => {
+test('WEB-015 & desktop/mobile CLS guard: hero-grid, hero-search-slot, js-nav pre-paint class, and minified services-data.js', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(css, /\.hero-grid\s*\{[^}]*align-items:\s*start;[^}]*min-height:\s*760px;/);
+  assert.match(css, /\.hero-search-slot\s*\{[^}]*min-height:\s*120px;/);
+  const prem = readFileSync(new URL('../premium.css', import.meta.url), 'utf8');
+  assert.match(prem, /html:not\(\.nav-ready\):not\(\.js-nav\)\s*\.site-header/);
+  assert.match(prem, /\.hero\s+\.hero-search-slot\s*\{[^}]*min-height:\s*91px;/);
+  const mon = readFileSync(new URL('../frontend-monitor.js', import.meta.url), 'utf8');
+  assert.match(mon, /classList\?\.add\('js-nav'\)/);
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="homeSearchSlot"/);
   const buildSrc = readFileSync(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
   assert.match(buildSrc, /writeFile\(path\.join\(output,\s*'services-data\.js'\),\s*`export const CONFIG=\$\{JSON\.stringify\(CONFIG\)\};export const services=\$\{JSON\.stringify\(services\)\};\\n`\)/);
 });

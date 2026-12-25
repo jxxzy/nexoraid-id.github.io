@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile, copyFile, readdir, stat, rm, lstat } from '
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONFIG, services } from '../services-data.js';
-import { HOME_FEATURED_IDS, escapeHTML, priceCSV, productImageHTML } from '../catalog.js';
+import { HOME_FEATURED_IDS, categories, escapeHTML, priceCSV, productImageHTML } from '../catalog.js';
 import {validateProductImages} from './product-images.mjs';
 import {responsiveHero} from './responsive-hero.mjs';
 import {htmlReferences,cssReferences} from './asset-references.mjs';
@@ -62,6 +62,13 @@ for (const page of pages) {
     const cards=featured.map(s=>'<article class="service-card"><h3><a href="'+serviceHref(s)+'">'+escapeHTML(s.name)+'</a></h3><p>'+escapeHTML(s.desc)+'</p><div class="service-price"><small>Harga katalog acuan</small><strong>'+escapeHTML(s.price)+'</strong></div><div class="service-actions"><a class="text-link" href="'+serviceHref(s)+'">Lihat detail ↗</a></div></article>').join('');
     content=content.replace(/(<div class="service-grid" id="featuredServices">)[\s\S]*?<\/div>(?=<\/div><\/section>)/,(_,start)=>start+cards+'</div>');
     if(!content.includes('Harga katalog acuan'))throw Error('Homepage fallback generation failed');
+    const dirIds=Object.keys(categories).filter(c=>c!=='all');
+    const dirLabels={gaming:'Gaming',accounts:'Akun Game',software:'Software',mobile:'Mobile',seller:'Mitra'};
+    const dirLinks=dirIds.map((c,i)=>'<a class="directory-card" href="layanan.html?category='+encodeURIComponent(c)+'"><span class="directory-index">'+String(i+1).padStart(2,'0')+'</span><span class="directory-copy"><strong>'+escapeHTML(dirLabels[c])+'</strong><small>'+services.filter(s=>s.category===c).length.toLocaleString('id-ID')+' LAYANAN</small></span><span class="directory-arrow" aria-hidden="true">↗</span></a>').join('');
+    const cmdHtml='<section class="command-center reveal" aria-labelledby="commandCenterTitle"><div class="container"><div class="command-center-head"><div><span class="kicker">KATEGORI LAYANAN</span><h2 id="commandCenterTitle">Jelajahi kategori</h2></div><p>Pilih sesuai kebutuhan</p></div><div class="directory-grid">'+dirLinks+'</div><div class="system-strip"><span class="system-online">KATALOG DIMUAT</span><span>KATALOG <b>'+services.length+'</b> LAYANAN</span><span>KATEGORI <b>'+dirIds.length+'</b></span><span>BANTUAN MELALUI DISCORD</span></div></div></section>';
+    const showCards=featured.map(s=>'<a class="showcase-card" href="'+serviceHref(s)+'"><span class="showcase-visual showcase-visual--'+escapeHTML(s.category)+'" aria-hidden="true"><span class="showcase-gridlines"></span><span class="showcase-index">NEXO / '+escapeHTML(s.category.toUpperCase())+'</span><span class="showcase-icon"></span><span class="showcase-scan"></span></span><span class="showcase-info"><span class="showcase-category">'+escapeHTML(categories[s.category])+'</span><strong>'+escapeHTML(s.name)+'</strong><span class="showcase-price">'+escapeHTML(s.price)+'</span></span><span class="showcase-open" aria-hidden="true">↗</span></a>').join('');
+    const showHtml='<section class="showcase-section" id="showcaseSection" aria-labelledby="showcaseTitle"><div class="container"><div class="showcase-heading"><div><span class="kicker">PILIHAN LAYANAN</span><h2 id="showcaseTitle">Pilihan layanan unggulan</h2></div><a class="text-link" href="layanan.html">Jelajahi katalog ↗</a></div><div class="showcase-grid">'+showCards+'</div><p class="showcase-disclaimer">Butuh bantuan memilih paket? <a href="kontak.html">Hubungi tim NEXORAID</a>.</p></div></section>';
+    content=content.replace('</nav><section class="section" id="services">','</nav>'+cmdHtml+showHtml+'<section class="section" id="services">');
     content=content.replace('as="image" href="assets/nexoraid-logo-transparent.png"','as="image" href="assets/nexoraid-hero-480.png" imagesrcset="'+heroSet+'" imagesizes="'+heroSizes+'"');
     content=content.replace('src="assets/nexoraid-logo-transparent.png" width="1254" height="1254"','src="assets/nexoraid-hero-480.png" srcset="'+heroSet+'" sizes="'+heroSizes+'" width="480" height="480"');
   }

@@ -110,6 +110,8 @@ p { color: var(--muted); line-height: 1.75; }
 .category-links { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
 .category-links a { font-size: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 11px 15px; color: var(--muted); background: linear-gradient(135deg, #ffffff06, transparent); transition: color .2s, border-color .2s, transform .2s, background .2s; }
 .category-links a:hover { border-color: #478fc0; color: var(--text); background: #63c8ff0c; transform: translateY(-3px); }
+.hero-search-slot { min-height: 120px; margin-top: 26px; }
+.hero-search-slot .terminal-search { margin-top: 0; }
 .terminal-search { position: relative; z-index: 5; width: min(100%, 560px); margin-top: 26px; padding: 13px; border: 1px solid #2a5378; border-radius: 12px; background: linear-gradient(145deg, #0d1b2ce8, #0a1221f2); box-shadow: 0 14px 40px #02071255, inset 0 1px #ffffff08; }
 .terminal-search:focus-within { border-color: #4ab6f1; box-shadow: 0 0 0 3px #318fe41a, 0 14px 40px #02071266; }
 .terminal-search label { display: flex; align-items: center; gap: 7px; padding: 1px 5px 10px; color: #84a1bc; font: 10px var(--mono, Consolas, monospace); letter-spacing: .04em; }
@@ -495,7 +497,7 @@ input[type=search]::-webkit-search-cancel-button { display: none; }
   .nav:before { content: 'NEXO:// NAVIGATION   •   ONLINE'; padding: 5px 11px 11px; border-bottom: 1px solid #213750; color: #7492ad; font: 9px var(--mono); letter-spacing: .1em; }
   .nav.open { display: flex; animation: nav-panel-in .2s ease-out both; }.nav>a:not(.btn) { min-height: 46px; padding: 0 13px; border-radius: 8px; font-size: 13px; }.nav .btn { min-height: 46px; margin: 8px 0 0; }.nav>a[aria-current]:after { left: 4px; bottom: 50%; width: 3px; height: 18px; border-radius: 0 4px 4px 0; transform: translateY(50%); }
   .nav-toggle:hover { border-color: #4aaaf2; }.nav-toggle[aria-expanded=true] { border-color: #3c85b7; background: #10233a; }
-  .hero { padding-top: 72px; }.hero h1 { font-size: 5.9vw; }.hero-art { margin-inline: 0; margin-top: 24px; }
+  .hero { padding-top: 72px; }.hero h1 { font-size: 5.9vw; }.hero-art { margin-inline: 0; margin-top: 24px; }.hero-search-slot { min-height: 134px; }
   .hero-grid { min-height: 600px; }.hero-actions { gap: 10px; }.hero-actions .btn { font-size: 13px; padding: 12px 16px; min-height: 48px; }
   .directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }.showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.service-grid#featuredServices .service-card:last-child { grid-column: 1/-1; }
