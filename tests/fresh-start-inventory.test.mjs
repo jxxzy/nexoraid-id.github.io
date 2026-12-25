@@ -50,6 +50,7 @@ test('fresh start recognizes exact schema 24 through 37, rejecting unexpected or
   assert.throws(()=>classifiedInventory(complete,complete,names34),/Unclassified/);
   assert.throws(()=>classifiedInventory(complete,all,found()),/Unclassified/);
   const names35=found();assert.deepEqual(classifiedInventory(extended,complete,names35).pending,['0036_management_seller.sql']);db.exec(await readFile(new URL(extended.at(-1),dir),'utf8'));assert.deepEqual(found().sort(),names35.sort());assert.deepEqual(classifiedInventory(extended,extended,found()).pending,[]);
-  const names36=found();assert.deepEqual(classifiedInventory(current,extended,names36).pending,['0037_payment_recovery.sql']);db.exec(await readFile(new URL('0037_payment_recovery.sql',dir),'utf8'));assert.deepEqual(found().sort(),names36.sort());assert.deepEqual(classifiedInventory(current,current,found()).pending,[]);
+  const names36=found();const v37=current.filter(x=>Number(x.slice(0,4))<=37);assert.deepEqual(classifiedInventory(v37,extended,names36).pending,['0037_payment_recovery.sql']);db.exec(await readFile(new URL('0037_payment_recovery.sql',dir),'utf8'));assert.deepEqual(found().sort(),names36.sort());assert.deepEqual(classifiedInventory(v37,v37,found()).pending,[]);
+  const names37=found();assert.deepEqual(classifiedInventory(current,v37,names37).pending,['0038_download_center.sql']);db.exec(await readFile(new URL('0038_download_center.sql',dir),'utf8'));assert.deepEqual(classifiedInventory(current,current,found()).pending,[]);assert.throws(()=>classifiedInventory(current,current,names37),/Unclassified/);
  }finally{db.close();}
 });

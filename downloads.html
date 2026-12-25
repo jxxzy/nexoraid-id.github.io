@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080d1a">
+<title>Download Center — NEXORAID</title><meta name="description" content="Pusat unduhan resmi NEXORAID untuk launcher, software, patch, mod, dan file game berizin dengan verifikasi SHA-256 dan multi-mirror.">
+<meta property="og:title" content="Download Center — NEXORAID"><meta property="og:description" content="Pusat unduhan resmi NEXORAID untuk launcher, software, patch, mod, dan file game berizin dengan verifikasi SHA-256 dan multi-mirror."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="premium.css"><link rel="stylesheet" href="downloads.css">
+<script type="module" src="app.js"></script><script type="module" src="downloads.js"></script><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://nexoraid-v4.nexoraid.workers.dev; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'"></head><body data-dl-page="catalog"><a class="skip-link" href="#main">Langsung ke konten</a>
+ <header class="site-header"><div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div><div class="container nav-wrap">
+ <a class="brand" href="index.html" aria-label="NEXORAID Beranda"><img src="assets/logo.svg" width="34" height="34" alt=""><span>NEXO<span class="brand-accent">RAID</span></span></a>
+ <button type="button" class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="navMenu"><span></span><span></span></button>
+ <nav class="nav" id="navMenu" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="layanan.html">Layanan</a><a href="downloads.html" aria-current="page">Download</a><a href="keranjang.html" id="basketNav">Keranjang</a><a href="seller.html">Mitra</a><a href="faq.html">Bantuan</a><a class="btn btn-primary" id="accountNav" href="login.html">Masuk / Dasbor</a></nav></div></header>
+ <main id="main"><section class="page-section"><div class="container">
+  <nav class="breadcrumbs" aria-label="Jejak navigasi"><a href="index.html">Beranda</a><span>/</span><span aria-current="page">Download Center</span></nav>
+  <div class="page-heading">
+   <span class="kicker">NEXORAID DOWNLOAD CENTER</span>
+   <h1>Pusat unduhan terverifikasi<span class="accent">.</span></h1>
+   <p class="lead">Launcher, patch, utilitas, dan file game berizin dengan checksum SHA-256, pemindaian keamanan, serta dukungan multi-mirror dan HTTP Range resume.</p>
+  </div>
+  <div id="dlMaintenanceBanner" class="dl-alert" role="status" hidden></div>
+  <div id="dlStatusStrip" class="dl-status-strip" aria-label="Status infrastruktur Download Center"></div>
+  <div id="dlCategoryPills" class="filters" role="group" aria-label="Kategori unduhan"></div>
+  <form id="dlFilterForm" class="dl-filter-bar" role="search" aria-label="Filter unduhan">
+   <label><span class="sr-only">Cari software atau file</span><input id="dlSearch" type="search" placeholder="Cari launcher, patch, GTA VI PC Port..." maxlength="100" autocomplete="off"></label>
+   <label><span class="sr-only">Jenis produk</span><select id="dlType"><option value="">Semua jenis</option><option value="launcher">Launcher</option><option value="game_files">Game Files</option><option value="patch">Patch / Hotfix</option><option value="mod">Mod</option><option value="software">Software</option><option value="utility">Utilitas</option></select></label>
+   <label><span class="sr-only">Label rilis</span><select id="dlLabel"><option value="">Semua label</option><option value="official">Official</option><option value="unofficial">Unofficial</option><option value="experimental">Experimental</option><option value="stable">Stable</option><option value="beta">Beta</option></select></label>
+   <label><span class="sr-only">Status</span><select id="dlStatus"><option value="">Semua status</option><option value="published">Tersedia</option><option value="coming_soon">Coming Soon</option><option value="quarantined">Quarantined</option><option value="maintenance">Maintenance</option><option value="unavailable">Tidak Tersedia</option></select></label>
+   <label><span class="sr-only">Urutkan</span><select id="dlSort"><option value="sort">Urutan default</option><option value="updated">Terbaru diperbarui</option><option value="popular">Terpopuler</option><option value="name">Nama A–Z</option></select></label>
+  </form>
+  <p id="dlResultCount" class="result-count" role="status" aria-live="polite"></p>
+  <div id="dlGrid" class="dl-grid" aria-busy="true">
+   <div class="dl-skeleton" aria-hidden="true"></div><div class="dl-skeleton" aria-hidden="true"></div><div class="dl-skeleton" aria-hidden="true"></div>
+  </div>
+  <div id="dlEmptyState" class="empty-state" hidden><span class="empty-symbol">⌕</span><h2>Belum ada file pada filter ini.</h2><p>Coba kata kunci lain atau reset filter kategori.</p><button type="button" id="dlResetFilters" class="btn btn-primary">Reset filter</button></div>
+  <div id="dlErrorState" class="dl-alert dl-alert--danger" role="alert" hidden></div>
+  <nav id="dlPagination" class="pagination" aria-label="Halaman katalog unduhan"></nav>
+
+  <section id="dlAnnouncementsSection" class="dl-panel" style="margin-top:1.5rem" hidden>
+   <h2>Pengumuman Download Center</h2>
+   <div id="dlAnnouncementsList"></div>
+  </section>
+
+  <section id="dlHistorySection" class="dl-panel" style="margin-top:1.5rem" hidden>
+   <div class="dl-banner-head"><div><h2>Riwayat unduhan saya</h2><p>Riwayat unduhan terverifikasi pada akun Discord aktif Anda.</p></div><a class="btn btn-ghost" href="https://nexoraid-v4.nexoraid.workers.dev/portal.html?view=downloads">Buka Dasbor Unduhan ↗</a></div>
+   <div id="dlHistoryBody" class="dl-history-table-wrap"></div>
+  </section>
+
+  <noscript><p class="dl-alert">Download Center interaktif memerlukan JavaScript. Anda juga dapat memeriksa status rilis melalui bot Discord HYPEBOTX dengan perintah <code>/download</code>.</p></noscript>
+ </div></section></main>
+ <footer class="footer"><div class="container footer-top"><div><a class="brand" href="index.html">NEXO<span class="brand-accent">RAID</span></a><p>Layanan gaming dan teknologi digital.</p></div><div><h2>Jelajahi</h2><a href="layanan.html?category=gaming">Gaming</a><a href="layanan.html?category=accounts">Akun Game</a><a href="layanan.html?category=software">Software</a><a href="layanan.html?category=mobile">Mobile</a><a href="downloads.html">Download Center</a></div><div><h2>Bantuan</h2><a href="cara-order.html">Cara Pemesanan</a><a href="faq.html">FAQ</a><a href="seller.html">Program Mitra</a><a href="https://discord.com/channels/1487728359482851348/1505557388969644052" target="_blank" rel="noopener noreferrer" data-discord-link>Tiket Discord ↗</a></div><div><h2>Informasi</h2><a href="tentang.html">Tentang kami</a><a href="harga.html">Daftar harga</a><a href="promo.html">Penawaran</a><a href="kontak.html">Kontak resmi</a><a href="kebijakan.html">Ketentuan &amp; privasi</a><a href="login.html">Masuk / Dasbor</a></div><div class="footer-note"><span class="kicker">HUBUNGI KAMI</span><p>Pesan dan pantau tagihan di website. Hubungi tim melalui tiket resmi jika perlu bantuan.</p><button type="button" id="motionToggle" class="motion-toggle" aria-pressed="false">Jeda animasi</button></div></div><div class="container footer-bottom"><span>© <span data-year>2026</span> NEXORAID.</span><span>GAMING · SOFTWARE · MOBILE</span></div></footer>
+ <button class="back-to-top" id="backToTop" type="button" aria-label="Kembali ke atas">↑</button><div class="toast" id="toast" role="status" aria-live="polite"></div>
+ <dialog id="copyDialog" class="copy-dialog" aria-labelledby="copyTitle"><h2 id="copyTitle">Salin secara manual</h2><p>Browser belum mengizinkan penyalinan otomatis. Pilih teks berikut lalu salin.</p><label for="copyFallback" class="sr-only">Teks untuk disalin</label><textarea id="copyFallback" readonly rows="9"></textarea><button type="button" id="closeCopyDialog" class="btn btn-primary">Selesai</button></dialog>
+</body></html>

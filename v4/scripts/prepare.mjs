@@ -12,7 +12,7 @@ if(uatAny&&(!/^uat-[a-z0-9-]{3,60}$/.test(uatId)||!/^[A-Za-z0-9._-]{3,64}$/.test
 const maintenance=origin===PRODUCTION_ORIGIN?requireExplicitMaintenance(process.env.MAINTENANCE_MODE):process.env.MAINTENANCE_MODE==='true';
 if(origin===PRODUCTION_ORIGIN)requirePublicLaunchPolicies({...process.env,SELLER_FINANCE_ENABLED:process.env.SELLER_FINANCE_ENABLED||'false'});
 await mkdir('v4/.generated',{recursive:true});
-for(const name of ['portal.html','portal.css','portal.mjs','portal-guest.mjs','portal-ui.mjs','portal-core.mjs','portal-customer-sync.mjs','portal-history.mjs','portal-business.mjs','portal-products.mjs','portal-owner.mjs','portal-catalog-images.mjs','portal-seller-review.mjs','portal-seller-payout.mjs','portal-xlsx.mjs','portal-inventory.mjs','portal.webmanifest','portal-sw.js','portal-offline.html'])await copyFile('v4/'+name,'dist/'+name);
+for(const name of ['portal.html','portal.css','portal.mjs','portal-guest.mjs','portal-ui.mjs','portal-core.mjs','portal-customer-sync.mjs','portal-history.mjs','portal-business.mjs','portal-products.mjs','portal-owner.mjs','portal-catalog-images.mjs','portal-seller-review.mjs','portal-seller-payout.mjs','portal-xlsx.mjs','portal-inventory.mjs','portal-downloads.mjs','portal.webmanifest','portal-sw.js','portal-offline.html'])await copyFile('v4/'+name,'dist/'+name);
 const config={
  name:'nexoraid-v4',main:'../worker.mjs',compatibility_date:'2026-10-01',compatibility_flags:['assets_navigation_has_no_effect','nodejs_compat'],
  assets:{directory:'../../dist',binding:'ASSETS',run_worker_first:true,html_handling:'none',not_found_handling:'none'},
@@ -31,4 +31,5 @@ config.vars.SELLER_TRANSFER_SIMULATION_ENABLED='false';
 config.vars.OWNER_CATALOG_RELEASE_ENABLED='true';
 config.vars.CATALOG_INVENTORY_ENABLED='true';
 config.vars.CATALOG_IMAGES_ENABLED='true';
+config.vars.DOWNLOAD_CENTER_MAINTENANCE=process.env.DOWNLOAD_CENTER_MAINTENANCE==='true'?'true':'false';
 await writeFile('v4/.generated/wrangler.json',JSON.stringify(configurePublicLimits(config),null,2));
