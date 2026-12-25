@@ -25,9 +25,12 @@ spec.loader.exec_module(restore)
 PATTERN = re.compile(r"^\d{4}_[a-z0-9_]+\.sql$")
 WRANGLER = ["bash", "v4/scripts/wrangler-safe.sh", "d1"]
 
-def run(args, **kwargs):
+def run(args, timeout=None, **kwargs):
+    if timeout is None:
+        raw = os.environ.get("NEXORAID_BACKUP_TIMEOUT", "")
+        timeout = int(raw) if raw.isdigit() and 30 <= int(raw) <= 7200 else 300
     return subprocess.run(args, cwd=ROOT, check=True, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, timeout=300, **kwargs).stdout
+                          stderr=subprocess.PIPE, timeout=timeout, **kwargs).stdout
 
 query_count = 0
 

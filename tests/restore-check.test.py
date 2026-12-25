@@ -456,6 +456,27 @@ class ProtectedCIBackupTests(unittest.TestCase):
         self.assertFalse(helper.approved_ci_mode(env,"b"*40,recipient,repo))
         self.assertFalse(helper.approved_ci_mode(env,sha,recipient,"other/nexoraid-private-backup"))
 
+    def test_backup_run_supports_configurable_timeout(self):
+        spec = importlib.util.spec_from_file_location("finance_backup", ROOT / "v4/scripts/finance-backup.py")
+        helper = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(helper)
+        captured = []
+        class FakeResult:
+            stdout = b"ok"
+        def fake_run(args, **kwargs):
+            captured.append(kwargs.get("timeout"))
+            return FakeResult()
+        with patch.object(helper.subprocess, "run", side_effect=fake_run):
+            with patch.dict(helper.os.environ, {}, clear=False):
+                helper.os.environ.pop("NEXORAID_BACKUP_TIMEOUT", None)
+                helper.run(["echo"])
+                helper.run(["echo"], timeout=900)
+            with patch.dict(helper.os.environ, {"NEXORAID_BACKUP_TIMEOUT": "600"}):
+                helper.run(["echo"])
+            with patch.dict(helper.os.environ, {"NEXORAID_BACKUP_TIMEOUT": "5"}):
+                helper.run(["echo"])
+        self.assertEqual(captured, [300, 900, 600, 300])
+
 if __name__ == "__main__":
     unittest.main()
 
