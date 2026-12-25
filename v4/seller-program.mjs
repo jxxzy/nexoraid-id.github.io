@@ -16,7 +16,7 @@ export const sellerActiveSql="COALESCE((SELECT active FROM seller_program_versio
 export const sellerProgramTarget=(db,id)=>db.prepare("SELECT u.id,u.role AS base_role,"+sellerEffectiveRoleSql+" AS role FROM users u WHERE u.id=? AND u.role IN ('customer','worker','seller') AND NOT EXISTS(SELECT 1 FROM account_suspensions s WHERE s.user_id=u.id)").bind(id).first();
 const primary=sellerProgramTarget;
 export async function managementSellerReady(db){
- try{return (await db.prepare("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='view' AND name='management_seller_policy_v36') AND EXISTS(SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='seller_attribution_insert_guard' AND instr(sql,'management_seller_policy_v36')>0) AS ok").first())?.ok===1;}catch{return false;}
+ try{return (await db.prepare("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='view' AND name='management_seller_policy_v36') AND EXISTS(SELECT 1 FROM sqlite_master WHERE type='trigger' AND name='seller_attribution_insert_guard' AND instr(sql,'management_seller_policy_v36')>0 AND instr(sql,'WHERE version=36')>0 AND instr(sql,'management_grants')>0 AND instr(sql,'seller_program_versions')>0 AND instr(sql,'seller_rate_versions')>0) AS ok").first())?.ok===1;}catch{return false;}
 }
 const supported=role=>['worker','seller','management'].includes(role);
 const defaultActive=target=>target?.role==='seller';

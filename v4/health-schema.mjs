@@ -29,7 +29,7 @@ export async function healthSchemaTail(db){
    const valid=guards.every(name=>type(name,name==='order_mabar_bonuses'?'table':name==='payment_attachment_retry_v37'||['commission_eligible_settlements','refund_commission_reversals','refunded_commission_orders','worker_commission_balance_v34'].includes(name)?'view':'trigger'));
    if(!valid)return null;
    if(n===32&&(!has('order_settlement_after_completion','ELSE 0 END')||has('order_settlement_after_completion','MIN(10000')))return null;
-   if(n===36&&!has('seller_attribution_insert_guard','management_seller_policy_v36'))return null;
+   if(n===36&&!['management_seller_policy_v36','WHERE version=36','management_grants','seller_program_versions','seller_rate_versions'].every(f=>has('seller_attribution_insert_guard',f)))return null;
    if(n===37&&(!has('refund_only_before_work','o.assigned_to IS NULL')||!has('refund_only_before_work','invoice:direct_checkout')||!has('attachment_quota','MIN(20,3+')||!has('attachment_quota','rejected_payment_claims')))return null;
    schema=n;
   }

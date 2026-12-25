@@ -86,5 +86,10 @@ test('schema 36 management seller grant, attribution, revocation and isolation w
  assert.equal((await call(sellerProgram,management,self)).status,403);
  assert.deepEqual(sql.prepare('SELECT seller_id,base_amount,rate_bps FROM seller_sale_attributions').get(),snapshot);
  assert.deepEqual(sql.prepare('PRAGMA foreign_key_check').all(),[]);
+ // WEB-140: degraded trigger retaining only marker substring must fail closed.
+ const {healthSchemaTail}=await import('../v4/health-schema.mjs');
+ sql.exec("DROP TRIGGER seller_attribution_insert_guard; CREATE TRIGGER seller_attribution_insert_guard BEFORE INSERT ON seller_sale_attributions BEGIN SELECT CASE WHEN 0 THEN (SELECT version FROM management_seller_policy_v36) END; END;");
+ assert.equal(await managementSellerReady(db),false);
+ assert.equal(await healthSchemaTail(db),null);
  }finally{sql.close();}
 });
