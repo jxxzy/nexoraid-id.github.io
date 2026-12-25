@@ -531,13 +531,21 @@ async function handle(r,env){
    const actual=await env.DB.prepare("SELECT 1 AS ok FROM users u JOIN management_grants g ON g.user_id=u.id WHERE u.id=? AND u.role='worker' AND NOT EXISTS(SELECT 1 FROM account_suspensions a WHERE a.user_id=u.id)").bind(b.user_id).first();return actual?json({ok:true}):err('Akun tidak memenuhi syarat; role Seller atau akun ditangguhkan tidak diubah.',409);
   }
   if(b.role!=='worker'&&await env.DB.prepare("SELECT id FROM orders WHERE assigned_to=? AND status IN ('claimed','confirmed','processing') LIMIT 1").bind(b.user_id).first())return err('Selesaikan atau alihkan pekerjaan aktif sebelum mencabut role penjoki.',409);
-  const grant=b.role==='management'?env.DB.prepare('INSERT INTO management_grants(user_id,granted_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET granted_at=excluded.granted_at').bind(b.user_id,now()):env.DB.prepare('DELETE FROM management_grants WHERE user_id=?').bind(b.user_id);
-  try{await env.DB.batch([
-   // Record the actual effective role before mutation, not a stale pre-read.
-   env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id,created_at) SELECT ?,'role:'||("+teamRoleSql.replace(' AS role','')+")||'->'||?,u.id,? FROM users u WHERE u.id=? AND ("+teamRoleSql.replace(' AS role','')+")<>?").bind(user.id,b.role,now(),b.user_id,b.role),
-   env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND EXISTS(SELECT 1 FROM users u WHERE u.id=? AND ("+teamRoleSql.replace(' AS role','')+")<>?)").bind(b.user_id,b.user_id,b.role),
-   env.DB.prepare('UPDATE users SET role=? WHERE id=?').bind(b.role==='management'?'customer':b.role,b.user_id),grant
-  ]);}catch(e){if(String(e.message).includes('worker_has_active_orders'))return err('Penjoki masih memiliki order aktif.',409);throw e;}
+  const t=now(),beforeEff=teamRoleSql.replace(' AS role',''),nextBase=b.role==='management'?'customer':b.role;
+  const grant=b.role==='management'?env.DB.prepare('INSERT INTO management_grants(user_id,granted_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET granted_at=excluded.granted_at').bind(b.user_id,t):env.DB.prepare('DELETE FROM management_grants WHERE user_id=?').bind(b.user_id);
+  const batch=[
+   // Record the actual effective/base role change before mutation, not a stale pre-read.
+   // WEB-210: compare both effective role AND base role so management_worker -> management revokes sessions and audits.
+   env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id,created_at) SELECT ?,'role:'||("+beforeEff+")||CASE WHEN ("+beforeEff+")='management' AND u.role='worker' THEN '_worker' ELSE '' END||'->'||?,u.id,? FROM users u WHERE u.id=? AND (("+beforeEff+")<>? OR u.role<>?)").bind(user.id,b.role,t,b.user_id,b.role,nextBase),
+   env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND EXISTS(SELECT 1 FROM users u WHERE u.id=? AND (("+beforeEff+")<>? OR u.role<>?))").bind(b.user_id,b.user_id,b.role,nextBase),
+   env.DB.prepare('UPDATE users SET role=? WHERE id=?').bind(nextBase,b.user_id),grant
+  ];
+  // WEB-159: clear persistent worker attendance when revoking worker role so re-granting requires a fresh attendance action.
+  if(b.role!=='worker')batch.push(
+   env.DB.prepare("UPDATE worker_presence SET available=0,updated_at=? WHERE worker_id=? AND available=1").bind(t,b.user_id),
+   env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id,created_at) SELECT ?,'worker:attendance:off',?,? WHERE changes()=1").bind(user.id,b.user_id,t)
+  );
+  try{await env.DB.batch(batch);}catch(e){if(String(e.message).includes('worker_has_active_orders'))return err('Penjoki masih memiliki order aktif.',409);throw e;}
   return json({ok:true});
  }
  return err('Endpoint tidak ditemukan.',404);

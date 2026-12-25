@@ -41,5 +41,17 @@ test('role mutation is owner-only, revokes affected sessions and records before/
   assert.equal((await call(2,'management_worker')).status,403);assert.equal((await call(0,'management_worker')).status,503);
   env.DISCORD_MEMBERSHIP_BOT_TOKEN='fixture';env.DISCORD_MEMBERSHIP_FETCH=async url=>Response.json({user:{id:url.split('/').at(-1)},roles:['1511392414516903966']});assert.equal((await call(0,'management_worker')).status,403);
   env.DISCORD_MEMBERSHIP_FETCH=async url=>Response.json({user:{id:url.split('/').at(-1)},roles:['1511392414516903966','1503411734885568653']});assert.equal((await call(0,'management_worker')).status,200);assert.equal(db.prepare('SELECT role FROM users WHERE id=?').get(target).role,'worker');assert.equal(db.prepare('SELECT COUNT(*) n FROM management_grants WHERE user_id=?').get(target).n,1);assert.equal((await(await inspect(0)).json()).worker_eligible,true);
+  // WEB-210 & WEB-159: revoking worker base role from management_worker must revoke sessions, audit, and clear persistent attendance.
+  const ts=Math.floor(Date.now()/1000);
+  db.prepare('INSERT INTO worker_presence(worker_id,available,updated_at) VALUES(?,1,?) ON CONFLICT(worker_id) DO UPDATE SET available=1,updated_at=excluded.updated_at').run(target,ts);
+  db.prepare('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').run('mw-session-hash',target,ts+3600);
+  assert.equal((await call(0,'management')).status,200);
+  assert.equal(db.prepare('SELECT role FROM users WHERE id=?').get(target).role,'customer');
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM management_grants WHERE user_id=?').get(target).n,1);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM sessions WHERE user_id=?').get(target).n,0);
+  assert.equal(db.prepare('SELECT available FROM worker_presence WHERE worker_id=?').get(target).available,0);
+  const actions=db.prepare('SELECT action FROM audit_events WHERE target_id=? ORDER BY id').all(target).map(x=>x.action);
+  assert.ok(actions.includes('role:management_worker->management'));
+  assert.ok(actions.includes('worker:attendance:off'));
  }finally{db.close();}
 });
