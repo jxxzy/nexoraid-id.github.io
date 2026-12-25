@@ -20,6 +20,7 @@ REVIEW = {"audit_events", "payout_requests", "operating_expenses", "supplier_mov
           "cash_period_closes", "payout_approvals", "investor_post_policies",
           "investor_noncash_bonuses"} | set(["seller_rate_versions","seller_program_versions","seller_sale_attributions","seller_commission_reviews","seller_earning_entries","seller_payout_intents","seller_payout_decisions","seller_payout_consumed","seller_payout_receipts"])
 REVIEW |= {"catalog_product_registry", "catalog_inventory", "catalog_product_images", "rental_on_demand_policy", "rental_on_demand_orders"}
+REVIEW |= {"download_categories", "download_products", "download_releases", "download_files", "download_mirrors", "download_permissions", "download_events", "download_reports", "download_health_checks", "download_announcements", "download_audit_logs"}
 def new_fixture():
     db = sqlite3.connect(":memory:")
     db.execute("PRAGMA foreign_keys=ON")

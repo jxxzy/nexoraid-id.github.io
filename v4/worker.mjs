@@ -36,6 +36,7 @@ import { publicRateLimit } from './public-rate-limit.mjs';
 import { readJsonObject as body } from './request-body.mjs';
 import { serveApi } from './api-response.mjs';
 import { renewWorkerSession } from './session-renewal.mjs';
+import { handlePublicDownloads, handleDownloads } from './downloads.mjs';
 const DAY=86400;
 const cookie=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age;
 const getCookie=(r,name)=>r.headers.get('Cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1)||'';
@@ -233,12 +234,20 @@ async function handle(r,env){
    ready=schema===29&&registry&&inventory&&images&&rental?.n===4;
    if(ready){const tail=await healthSchemaTail(env.DB);ready=Number.isInteger(tail);if(ready)schema=tail;}
   }catch{ready=false;}}
-  return json({status:ready&&oauthReady(env)?'ok':'degraded',version:4,release:env.RELEASE_SHA||null,database_configured:Boolean(env.DB),database_ready:ready,login_configured:oauthReady(env),schema:ready?schema:null,seller_finance_enabled:ready&&schema>=29&&sellerManualPayoutEnabled(env),owner_catalog_enabled:ready&&schema>=30,random_assignment_exclusive:exclusiveDispatch(env),auto_fixed_invoice:autoInvoiceEnabled(env),direct_checkout:directCheckoutEnabled(env),shared_cart:sharedCartEnabled(env),maintenance:env.MAINTENANCE_MODE==='true'},ready&&oauthReady(env)?200:503);
+  return json({status:ready&&oauthReady(env)?'ok':'degraded',version:4,release:env.RELEASE_SHA||null,database_configured:Boolean(env.DB),database_ready:ready,login_configured:oauthReady(env),schema:ready?schema:null,seller_finance_enabled:ready&&schema>=29&&sellerManualPayoutEnabled(env),owner_catalog_enabled:ready&&schema>=30,download_center_enabled:ready&&schema>=38,random_assignment_exclusive:exclusiveDispatch(env),auto_fixed_invoice:autoInvoiceEnabled(env),direct_checkout:directCheckoutEnabled(env),shared_cart:sharedCartEnabled(env),maintenance:env.MAINTENANCE_MODE==='true'},ready&&oauthReady(env)?200:503);
  }
  const imageRoute=p.match(/^\/api\/catalog\/images\/([a-z0-9-]{1,100})$/);
  const limited=await publicRateLimit(r,env,imageRoute?'/api/catalog/images':p,m);if(limited)return limited;
  if(imageRoute&&m==='GET')return publicCatalogImage({db:env.DB,env,r,id:imageRoute[1],revision:url.searchParams.get('rev')});
  if(p==='/api/catalog'&&m==='GET'){const enabled=inventoryEnabled(env),images=catalogImagesEnabled(env),registry=registryEnabled(env);const [registryOK,imagesOK,inventoryOK]=await Promise.all([!registry||Boolean(env.DB)&&registryReady(env.DB),!images||Boolean(env.DB)&&catalogImagesReady(env.DB),!enabled||Boolean(env.DB)&&inventoryReady(env.DB)]);if(!registryOK)return err('Registry produk belum siap.',503);if(!imagesOK)return err('Penyimpanan gambar belum siap.',503);if(!inventoryOK)return err('Inventory belum siap.',503);let response;if(env.DB){const items=await memberCatalog(env.DB,false,enabled,images?catalogImageRevisions(env.DB):new Map(),registry,env.OWNER_CATALOG_RELEASE_ENABLED==='true');response=json({services:items,catalog_revision:1,content_revision:await hash(JSON.stringify(items))});}else response=json({services:services.map(({id,name,category,desc,price})=>({id,name,category,desc,price})),baseline:true});response.headers.set('access-control-allow-origin','*');return response;}
+ if((m==='GET'||m==='HEAD')&&(p==='/api/downloads/catalog'||p==='/api/downloads/status'||/^\/api\/downloads\/products\/[a-z0-9-]{2,80}$/.test(p)||/^\/api\/downloads\/releases\/[a-zA-Z0-9_-]{3,64}$/.test(p)||/^\/api\/downloads\/stream\/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(p))){
+  const optUser=env.DB&&validSessionToken(getCookie(r,'nexo_session'))?await session(r,env):null;
+  const dlResp=await handlePublicDownloads({p,m,url,r,env,user:optUser});
+  if(dlResp){
+   if(m==='GET'&&!p.startsWith('/api/downloads/stream/')&&!optUser)dlResp.headers.set('access-control-allow-origin','*');
+   return dlResp;
+  }
+ }
  if(!env.DB||!env.PUBLIC_ORIGIN||url.origin!==env.PUBLIC_ORIGIN)return err('Layanan akun belum dikonfigurasi untuk domain ini.',503);
  if(p==='/api/bot/ticket-queue'){
  const key=env.NEXORAID_TICKET_MACHINE_KEY||'';
@@ -272,7 +281,8 @@ async function handle(r,env){
   p=p.replace('/api/bot/','/api/');
   botPaymentProof=m==='POST'&&/^\/api\/collaboration\/orders\/[a-f0-9-]{36}\/attachment\/payment$/.test(p);
   botOwnerOrderAction=m==='POST'&&(/^\/api\/orders\/[a-f0-9-]{36}\/(payment|handoff)$/.test(p)||/^\/api\/workspace\/orders\/[a-f0-9-]{36}\/reject-receipt$/.test(p));
-  if(!((p==='/api/workspace/presence'&&['GET','POST'].includes(m))||(m==='GET'&&p==='/api/workspace/payouts')||(p==='/api/orders'&&['GET','POST'].includes(m))||(m==='GET'&&/^\/api\/orders\/[a-f0-9-]{36}\/finance$/.test(p))||(m==='POST'&&/^\/api\/orders\/[a-f0-9-]{36}\/(claim|status|evidence|done)$/.test(p))||botOwnerOrderAction||botPaymentProof||(['GET','POST'].includes(m)&&/^\/api\/orders\/[a-f0-9-]{36}\/ticket$/.test(p))))return err('Endpoint bot tidak diizinkan.',404);
+  const botDownloadRoute=(m==='GET'&&(p==='/api/downloads/catalog'||p==='/api/downloads/status'||p==='/api/downloads/announcements'||/^\/api\/downloads\/products\/[a-z0-9-]{2,80}$/.test(p)))||(m==='POST'&&(p==='/api/downloads/report'||p==='/api/downloads/authorize'||/^\/api\/downloads\/announcements\/[a-zA-Z0-9_-]{3,64}\/ack$/.test(p)));
+  if(!((p==='/api/workspace/presence'&&['GET','POST'].includes(m))||(m==='GET'&&p==='/api/workspace/payouts')||(p==='/api/orders'&&['GET','POST'].includes(m))||(m==='GET'&&/^\/api\/orders\/[a-f0-9-]{36}\/finance$/.test(p))||(m==='POST'&&/^\/api\/orders\/[a-f0-9-]{36}\/(claim|status|evidence|done)$/.test(p))||botOwnerOrderAction||botPaymentProof||botDownloadRoute||(['GET','POST'].includes(m)&&/^\/api\/orders\/[a-f0-9-]{36}\/ticket$/.test(p))))return err('Endpoint bot tidak diizinkan.',404);
   // In maintenance, authenticated bot mutations must stop before any actor provisioning.
   // Existing actors can still read orders; unknown actors cannot create a row via GET.
   if(env.MAINTENANCE_MODE==='true'&&!['GET','HEAD'].includes(m)){const response=err('Sistem sedang dalam pemeliharaan. Tidak ada perubahan yang disimpan.',503);response.headers.set('x-nexo-maintenance-fence','1');return response;}
@@ -394,10 +404,22 @@ async function handle(r,env){
   return response;
  }
  const user=bot?botUser:await session(r,env);
+ if(!bot&&p==='/api/downloads/authorize'&&m==='POST'){
+  if(maintenanceMutation&&!user?.is_uat_superadmin)return maintenanceFence();
+  return handleDownloads({p,m,url,r,env,user,readBody:body,bot:false});
+ }
  // The internal Superadmin is the only authenticated actor allowed to run
  // mutation/UAT flows during maintenance. Everyone else remains fail-closed.
  if(maintenanceMutation&&!user?.is_uat_superadmin)return maintenanceFence();
+ if(bot&&m==='GET'&&p.startsWith('/api/downloads/')&&p!=='/api/downloads/announcements'){
+  const dlBotPublic=await handlePublicDownloads({p,m,url,r,env,user});
+  if(dlBotPublic)return dlBotPublic;
+ }
  if(!user)return err('Silakan masuk melalui Discord.',401);
+ if(p.startsWith('/api/downloads/')){
+  const dlRes=await handleDownloads({p,m,url,r,env,user,readBody:body,bot});
+  if(dlRes)return dlRes;
+ }
  if(botOwnerOrderAction&&user.role!=='owner')return err('Khusus Owner.',403);
  if(p==='/api/auth/refresh'&&m==='POST'&&!bot){
   if(!user.worker_access)return err('Sesi ini tidak memerlukan perpanjangan Penjoki.',403);
