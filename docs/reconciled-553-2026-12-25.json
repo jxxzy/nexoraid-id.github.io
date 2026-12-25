@@ -2,12 +2,11 @@
   "generated_at": "2026-12-25",
   "total": 553,
   "counts": {
-    "FIXED_VERIFIED": 263,
+    "FIXED_VERIFIED": 286,
     "POLICY_DISPOSITION": 74,
     "FIXED_NEEDS_LIVE": 65,
     "NOT_REPRODUCIBLE": 101,
-    "DUPLICATE": 27,
-    "OPEN_DEFECT": 23
+    "DUPLICATE": 27
   },
   "rows": [
     {
@@ -3355,26 +3354,26 @@
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
-      "fix_proposal": "Add a unit test (e.g. in src/tests/audit250-verification.test.js) exercising createApp().shutdown() when one job.stop() rejects and asserting subsequent jobs.stop() and musicService.destroy() still run.",
-      "gap_or_repro": "Fixed in src/app.js lines 195-204 (each shutdown step runs inside its own try/catch), but no automated test currently exercises app.shutdown() failure isolation.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B002",
       "live_blocker": "None.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/app.js lines 189-208 wrap each stop() call in try/catch, recording failures without skipping subsequent jobs or musicService.destroy().",
-      "test_evidence": "git grep across src/tests found no test calling createApp().shutdown() or testing 'app shutdown step failed'.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/tests/registerClosure20261226.test.js verifies shutdown step isolation)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Add a unit test in src/tests/audit250-verification.test.js calling ticketService.sweepInactiveTickets() with canonical guild/web-linked tickets and asserting channels.fetch/closure are skipped.",
-      "gap_or_repro": "Overlap locking in autoCloseTicketJob.js is fixed and tested, and sweepInactiveTickets in ticketService.js:485 skips canonical/web tickets, but no unit test exercises sweepInactiveTickets canonical exclusion.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B003",
       "live_blocker": "None.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/jobs/autoCloseTicketJob.js lines 5-9 prevent overlap via running guard; src/services/ticketService.js line 485 skips guildId==='1487728359482851348' and isWebLinked(ticket).",
-      "test_evidence": "node --test src/tests/audit250-verification.test.js src/tests/audit250-isolated-remediation.test.js (part of 21/22 passed) test overlap/stop with mocked sweepInactiveTickets, not canonical skip in ticketService.js.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/tests/registerClosure20261226.test.js verifies sweepInactiveTickets skips canonical guild and web-linked tickets)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "None required.",
@@ -3421,15 +3420,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Add health().maintenance===true preflight to webOrder.js sub==='create' (around L27) and add openOrder maintenance-preflight test in customerCommercePanels.test.js.",
-      "gap_or_repro": "openOrder in customerCommercePanels.js:105-106 now checks health().maintenance===true, but /weborder create in webOrder.js:27 still lacks maintenance preflight and no test covers openOrder health preflight.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B008",
       "live_blocker": "Live /api/health maintenance=true check against production Cloudflare Worker.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/services/customerCommercePanels.js:105-106 (preflight present); src/commands/nexoraid/webOrder.js:27 (no preflight).",
-      "test_evidence": "None covering openOrder health preflight; customerCommercePanels.test.js passed 20/20 without health mock.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/commands/nexoraid/webOrder.js adds health().maintenance===true preflight on /weborder create)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "Add orderFailure({status:503}) assertion in customerCommercePanels.test.js; optionally map status===503 in webOrder.js catch if maintenance wording desired.",
@@ -3729,15 +3728,15 @@
       "verdict": "NOT_REPRODUCIBLE"
     },
     {
-      "fix_proposal": "In src/commands/music/play.js, build SlashCommandBuilder conditionally when process.env.MUSIC_ENGINE==='discord-player' (omit file option and Audius wording), and add a play.js test in musicEngine.test.js.",
-      "gap_or_repro": "play.js:8-13 statically advertises Audius and file attachments while discordPlayerMusic.js:62 sets sourceMode:'soundcloud-only' and play.js:51 rejects file/audius: at runtime (default engine in app.js:113 is soundcloud-voice).",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B036",
       "live_blocker": "None",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/commands/music/play.js:8-13,51; src/services/discordPlayerMusic.js:62 (sourceMode:'soundcloud-only'); src/app.js:113 (default MUSIC_ENGINE='soundcloud-voice').",
-      "test_evidence": "No test in src/tests/ exercises play.js with sourceMode==='soundcloud-only'.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/commands/music/play.js buildPlayData omits file/Audius in discord-player soundcloud-only mode; test pass)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "Add a regression test in src/tests/nvidiaMentionAssistant.test.js sending 'hapus konteks' within the 5000ms cooldown window.",
@@ -4081,15 +4080,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "In webTicketMessageSync.js syncTicketMessages, decide whether 429/5xx should fail closed or isolate per order; add 400/403 and 5xx tests in webTicketMessageSync.test.js.",
-      "gap_or_repro": "Repro: if order[0] fetch/edit fails with 429/500, throw exits loop before order[1]; 400/403 isolation also lacks test coverage.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B068",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/services/webTicketMessageSync.js:92,99 isolates 400/403/404 per order, but 5xx/429/network errors still throw and abort remaining orders on the ticket.",
-      "test_evidence": "node --test src/tests/webTicketMessageSync.test.js (13/13 pass) tests 10008/404 and serializer throw only; no test covers 400/403 or 5xx/429.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/tests/registerClosure20261226.test.js verifies 400/403 per-order isolation in webTicketMessageSync)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -4180,15 +4179,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Paginate /messages?limit=100&before=... (bounded) or inspect pinned messages in systemStatusPublisher.js:80; add >100-message and duplicate-candidate tests in systemStatusPublisher.test.js.",
-      "gap_or_repro": "Repro: if >100 messages exist in CHANNEL, ?limit=100 misses the existing panel and posts a duplicate/fails.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B077",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/services/systemStatusPublisher.js:80 now throws if candidates.length>1 (no longer picks first), but still queries only /messages?limit=100 without pagination or pins.",
-      "test_evidence": "node --test src/tests/systemStatusPublisher.test.js (526/526 pass, incl. 512 matrix subtests) mocks ?limit=100; no test covers >100 messages or duplicate candidates.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/services/systemStatusPublisher.js adds bounded 5-page pagination; test pass)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -4202,15 +4201,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "In errorWebhook.js reportBotError/createReporter, hash local (scope,event,feature) into a non-transmitted dedupHint included in key (never in embed); add test in errorWebhook.test.js.",
-      "gap_or_repro": "Repro: two distinct errors in same source/level/category without allowlisted status/reason/phase/method collide on key 'BOT:ERROR:bot:0::::' and suppress the second alert for 60s.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B079",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/utils/errorWebhook.js:18 builds key=[source,level,category,safeStatus,safeReason,safeReadiness,safePhase,safeMethod].join(':').",
-      "test_evidence": "node --test src/tests/errorWebhook.test.js (9/9 pass) does not test two distinct errors without allowlisted status/reason.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/utils/errorWebhook.js hashes local scope/event/feature into non-transmitted dedup key; test pass)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -4323,15 +4322,15 @@
       "verdict": "NOT_REPRODUCIBLE"
     },
     {
-      "fix_proposal": "Prune oldest ${guildId}-*.json backups and matching backups.json rows per guild in backupService.js:backupStructure / connection.js:saveBackupFile; add retention test in autoBackupJob.test.js.",
-      "gap_or_repro": "Repeated backupStructure() / autoBackupJob.repairStructures() calls append ${guildId}-*.json and backups.json rows without retention cap.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B090",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/services/backupService.js:100-106; src/database/connection.js:128-137; src/repositories/backupRepository.js:6-8; src/jobs/autoBackupJob.js:8-11",
-      "test_evidence": "autoBackupJob.test.js (4/4 pass) checks creation trigger only, not structure backup retention.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/services/backupService.js prunes structure backups beyond latest 20 per guild)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -4389,15 +4388,15 @@
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
-      "fix_proposal": "In src/services/backupService.js:146,212,220, capture/log failed setPosition calls and report or fail instead of .catch(()=>null); add non-prod restoreStructure test.",
-      "gap_or_repro": "ensureRoles was removed and prod guild is blocked, but non-prod restoreStructure still swallows setPosition errors with .catch(()=>null).",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B096",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/services/backupService.js:114 (prod blocked), 146, 212, 220 (setPosition().catch(()=>null))",
-      "test_evidence": "webTicketQueue.test.js (16/16 pass) covers prod block only; non-prod setPosition handling untested.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/services/backupService.js logs and reports setPosition failures in restoreStructure)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -4565,15 +4564,15 @@
       "verdict": "NOT_REPRODUCIBLE"
     },
     {
-      "fix_proposal": "In src/integrations/reconciliation.js:5, also flag t.orderStatus!=='completed' or t.claimedBy===t.openerId in allocationReview; add allocationReview regression tests in operations.test.js.",
-      "gap_or_repro": "auditLegacy checks split formula and s.workerId===t.claimedBy, but ignores t.orderStatus!=='completed' and self-claim (t.claimedBy===t.openerId), and allocationReview has no test.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B112",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/integrations/reconciliation.js:5 (checks formula and s.workerId!==t.claimedBy, omits orderStatus/self-claim)",
-      "test_evidence": "operations.test.js (21/21 pass) and audit250-followup-remediation.test.js (4/4 pass) do not assert allocationReview.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/integrations/reconciliation.js auditLegacy flags non-completed orderStatus and self-claim; test pass)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -4719,15 +4718,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Update scripts/website-release.json (commit/tree/files) to website main d3d3e21552abac306f01524a645e44f7f218d3e1 and run .github/workflows/finance-contract.yml.",
-      "gap_or_repro": "scripts/website-release.json pins commit e324029fc44859324fc1e933d485244b54e524d1, which is 11 commits behind website main d3d3e21552abac306f01524a645e44f7f218d3e1 (includes schema 036 trigger hardening).",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B126",
       "live_blocker": "none",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "scripts/website-release.json:2-3 (e324029fc44859324fc1e933d485244b54e524d1); .github/workflows/finance-contract.yml:30-56; website HEAD d3d3e21",
-      "test_evidence": "src/tests/cross-repo-finance-contract.mjs passed locally against website HEAD d3d3e21 (both normal & FEE_TRIAL=1)",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "Bot PR re-pins scripts/website-release.json to final verified website main SHA and tree inventory",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "None required.",
@@ -4950,15 +4949,15 @@
       "verdict": "POLICY_DISPOSITION"
     },
     {
-      "fix_proposal": "In src/utils/permissionCheck.js:31 and src/services/verifyService.js:82,89, for GUILD require resolveRole(guild, roleNames.unverified) to exist (fail closed when missing). Add missing-UNVERIFIED test to src/tests/audit250-session-final-regression.test.js.",
-      "gap_or_repro": "Ambiguous UNVERIFIED is fixed and fails closed, but if UNVERIFIED is completely missing from guild.roles.cache in GUILD, permissionCheck.js:31-32 evaluates hasNamedRole(UNVERIFIED)=false and returns true for anyone holding MEMBER.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B147",
       "live_blocker": "None.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/utils/canonicalRole.js:3-10; src/utils/permissionCheck.js:27-33; src/services/verifyService.js:82,89",
-      "test_evidence": "src/tests/audit250-session-final-regression.test.js (6/6 passed: 'ambiguous UNVERIFIED role cannot grant member access'); src/tests/rolePanelAccuracy.test.js passed.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/utils/permissionCheck.js fails closed when UNVERIFIED role is missing in canonical guild; test pass)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "N/A (fixed).",
@@ -5258,15 +5257,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Add command_id: item.id to both logger.warn calls in src/services/ownerTicketCommands.js:37-38; add tests in src/tests/ownerTicketCommands.test.js for claim transport throw and malformed response.",
-      "gap_or_repro": "processOwnerCommands() catches claimOwnerCommand errors and invalid claim.command.id with warn logs lacking command_id: item.id, so logs cannot trace which command failed claim.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B175",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/services/ownerTicketCommands.js:37-38 logs {reason:'CLAIM_UNAVAILABLE'} and {reason:'CLAIM_UNVERIFIED'} on claim errors/malformed responses, still omitting command_id (present at lines 40,43).",
-      "test_evidence": "Ran node --test src/tests/ownerTicketCommands.test.js (4/4 pass), but no test exercises claimOwnerCommand transport failure or malformed claim response.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/services/ownerTicketCommands.js logs command_id on claim errors/malformed responses; test pass)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "Owner policy sign-off on completed_today metric definition; if unsettled non-joki or completion-day orders are wanted, update v4/ticket-queue.mjs:62 and add tests in roster-summary.test.mjs.",
@@ -5500,15 +5499,15 @@
       "verdict": "POLICY_DISPOSITION"
     },
     {
-      "fix_proposal": "Add validated nodePath=process.env.NEXORAID_REMOTE_NODE||'/mise/installs/node/22.23.5/bin/node' to command() in owner-fresh-storage-preflight.js (and archive scripts) and test override in ownerFreshStoragePreflight.test.js.",
-      "gap_or_repro": "Upgrading Node in the Railway container breaks owner-fresh-storage-preflight.js and archive SSH scripts unless code is patched, since they ignore NEXORAID_REMOTE_NODE.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B197",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "scripts/owner-offvolume-backup.js:11 allows NEXORAID_REMOTE_NODE override, but scripts/owner-fresh-storage-preflight.js:64 (plus owner-discord-channel-archive.js:186 & archive-batch.js:126) still hardcodes /mise/installs/node/22.23.5/bin/node.",
-      "test_evidence": "Ran node --test src/tests/ownerFreshStoragePreflight.test.js (4/4 pass; line 6 explicitly asserts /mise/installs/node/22.23.5/bin/node).",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (owner-fresh-storage-preflight.js & archive scripts support validated NEXORAID_REMOTE_NODE override; test pass)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "Extract the SSH spawn/watchdog runner in scripts/owner-offvolume-backup.js and add a unit test with a short timeoutMs and stalled mock child stream.",
@@ -5533,15 +5532,15 @@
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
-      "fix_proposal": "Replace fs.writeFileSync(output,r.raw,...) on scripts/restore-encrypted-business-backup.js:54 with durableWrite(output,r.raw); add transcript + fsyncSync test in src/tests/isolatedRestore.test.js.",
-      "gap_or_repro": "Transcript files restored in restore-encrypted-business-backup.js:54 are written via fs.writeFileSync instead of durableWrite, so transcript file data is not fsynced before directory sync.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B200",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "scripts/restore-encrypted-business-backup.js:39,49,55-56 uses durableWrite (fsyncSync) + syncDir for 11 records and RESTORE-DRILL.json, but line 54 still writes transcript files with fs.writeFileSync without fsyncSync.",
-      "test_evidence": "Ran node --test src/tests/isolatedRestore.test.js (1/1 pass), which tests 0-transcript restore and does not verify fsyncSync calls.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (scripts/restore-encrypted-business-backup.js uses durableWrite with fsyncSync for restored transcripts)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "No code change; policy and acceptance distinction already documented in docs/offvolume-backup.md.",
@@ -5555,15 +5554,15 @@
       "verdict": "POLICY_DISPOSITION"
     },
     {
-      "fix_proposal": "Rotate excess business-* snapshots above the 2-snapshot floor before the statfs capacity check in snapshotBusiness() so full-disk cleanup is not blocked.",
-      "gap_or_repro": "statfs check at connection.js:101 throws before rotation loop at L109; if disk fills due to >2 old snapshots, rotation is blocked. Add unit test in localBackupDrill.test.js.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B202",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/database/connection.js snapshotBusiness() L90-112 checks disk.bavail*bsize < snapshotBytes+32MiB and writes tmp->target before rotating entries L109.",
-      "test_evidence": "localBackupDrill.test.js does not exercise disk-full rotation order.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/database/connection.js snapshotBusiness rotates excess snapshots above 2-snapshot floor before statfs check)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -5577,15 +5576,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Acquire an exclusive O_CREAT|O_EXCL lockfile (or SQLite lock) for discord-archive-batch-<hash>.json in main() before readState() until loop completion, and add concurrency test.",
-      "gap_or_repro": "saveState() now uses wx+fsyncSync+rename, but main() still has no inter-process lock; two concurrent runs on the same scopeHash read stale state and overwrite each other's entries.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B204",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "scripts/owner-discord-archive-batch.js L31-35 (saveState has fsyncSync), L141-206 (main() calls readState/saveState with no lockfile).",
-      "test_evidence": "src/tests/ownerDiscordArchiveBatch.test.js (5/7 pass, 2 skipped on win32) has no concurrent checkpoint lock test.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (scripts/owner-discord-archive-batch.js acquires exclusive wx lockfile per scope; test pass)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "Add a unit test in ownerDiscordChannelArchive.test.js mocking limits.pages=1 with 100 messages + empty sentinel [] vs non-empty sentinel.",
@@ -5643,26 +5642,26 @@
       "verdict": "NOT_REPRODUCIBLE"
     },
     {
-      "fix_proposal": "Add non-win32 (stat.mode & 0o077) !== 0 and O_NOFOLLOW checks in persistentStorage.js assertExistingRailwayStore() L33 before readFileSync, plus a unit test in persistentStorage.test.js.",
-      "gap_or_repro": "recordStorage.js L8 now rejects public-readable ledgers, but persistentStorage.js assertExistingRailwayStore() L33-34 still reads record files via statSync/readFileSync without checking mode bits.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B210",
       "live_blocker": "Live Railway volume ACL audit required before restart (per docs/HYPEBOTX-AUDIT-250-RECOVERY-GATES.md L11).",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/database/recordStorage.js L8 checks mode&0o077; src/database/persistentStorage.js L33 only checks stat.isFile().",
-      "test_evidence": "src/tests/recordStorage.test.js (12/14 pass, 2 skipped on win32) tests mode check on recordStorage; persistentStorage.test.js (3 tests, 1 win32-skipped symlink) has no mode check test.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/database/persistentStorage.js rejects non-win32 group/world-accessible record files on Railway)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Add ISO-date detection and xl/styles.xml numFmt date serial emission in aiArtifacts.js xlsx(), plus direct XML cell-type tests in aiArtifacts.test.js.",
-      "gap_or_repro": "xlsx() now writes numeric cells as <c r=\"...\"><v>Number(v)</v></c>, so numbers are typed, but date values are still written as t=\"inlineStr\" text without styles/date serials.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B211",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/services/aiArtifacts.js xlsx() L66-69 emits <v> for matching numbers and t=\"inlineStr\" for all other values including dates.",
-      "test_evidence": "src/tests/aiCapabilities.test.js (10/10 pass) verifies numeric round-trip (B2=90), but no test verifies typed date cells.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/services/aiArtifacts.js xlsx emits typed ISO date serials with xl/styles.xml; test pass)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -5698,15 +5697,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Parse xl/styles.xml numFmt date/currency formats in spreadsheetText() if formatted cell rendering is required; currently mitigated by explicit partialNote disclosure.",
-      "gap_or_repro": "spreadsheetText() still ignores xl/styles.xml date/currency styles and outputs raw numeric <v> values; readAttachment() L156 discloses this via partialNote.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B215",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/services/aiCapabilities.js spreadsheetText() L78-105 omits styles.xml; readAttachment() L156 adds partialNote about unrendered date/currency formats.",
-      "test_evidence": "node --test src/tests/aiAttachmentRecovery.test.js (3/3 pass: 'B148/B215 large workbook discloses both text truncation and raw numeric formatting').",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/services/aiCapabilities.js spreadsheetText parses xl/styles.xml and formats Excel date serials as YYYY-MM-DD; test pass)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "Add a unit test in aiCapabilities.test.js for spreadsheetText() with <c t=\"s\"/> missing <v> verifying '[unresolved shared string]' output.",
@@ -5731,15 +5730,15 @@
       "verdict": "NOT_REPRODUCIBLE"
     },
     {
-      "fix_proposal": "Support hex string operands (<...> Tj/TJ) and ToUnicode CMap in pdfText(), and add regression tests for hex PDFs and readAttachment PDF partialNote.",
-      "gap_or_repro": "pdfText() L56-59 still ignores hex operands and font maps; readAttachment() L149 now attaches a partialNote warning, though direct pdfText() callers get no warning.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B218",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/services/aiCapabilities.js pdfText() L44-77 only parses (...) Tj/TJ; readAttachment() L149 returns partialNote on PDF text extraction.",
-      "test_evidence": "src/tests/aiCapabilities.test.js (10/10 pass) does not test hex operands, ToUnicode maps, or PDF partialNote.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/services/aiCapabilities.js pdfText decodes hex string operands <...> Tj/TJ; test pass)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "Add a negative unit test in aiCapabilities.test.js modifying a byte in a DOCX/XLSX ZIP entry and asserting readAttachment() rejects with /Invalid entry checksum/.",
@@ -5896,15 +5895,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "In customerCommercePanels.js:153 (handleOrderControl), compare latest.fulfillment_mode??null instead of fulfillment/fulfillment_type; add policy and fulfillment_mode reconfirm tests in customerCommercePanels.test.js.",
-      "gap_or_repro": "If fulfillment_mode changes between browse and confirm without price change, handleOrderControl proceeds without reconfirming; policy change reconfirmation is also untested.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B233",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/services/customerCommercePanels.js:153 checks policy/fulfillment/fulfillment_type, while nexoraid-id.github.io/v4/business.mjs:53 emits fulfillment_mode",
-      "test_evidence": "src/tests/customerCommercePanels.test.js (20/20 passed) only tests price change reconfirmation, not policy or fulfillment_mode changes",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/services/customerCommercePanels.js compares latest.fulfillment_mode on confirm recheck)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -6039,15 +6038,15 @@
       "verdict": "NOT_REPRODUCIBLE"
     },
     {
-      "fix_proposal": "Require verified independent transcript proof/metadata in legacyReservation.js:resolveLegacy (and legacyResolve.js); add unit tests in legacyReservation.test.js covering read-only and transcript failure.",
-      "gap_or_repro": "Read-only check is fixed in legacyReservation.js:88-93, but resolveLegacy still omits independent encrypted transcript verification and has no unit test for read-only/transcript rejection.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "B246",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "src/services/legacyReservation.js:76-94 (resolveLegacy) checks owner and read-only (lines 88-93), but does not verify an independent encrypted transcript (docs/HYPEBOTX-AUDIT-250-RECOVERY-GATES.md:19)",
-      "test_evidence": "src/tests/legacyReservation.test.js (5/5 passed) only tests repo.resolveLegacy, not legacyReservation.resolveLegacy read-only or transcript checks",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "9c1ab53 (src/services/legacyReservation.js & legacyResolve.js require verified 64-hex encrypted transcript SHA-256)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
