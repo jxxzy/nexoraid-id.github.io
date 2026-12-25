@@ -266,3 +266,11 @@ test('WEB-226, WEB-227, WEB-229 WIB midnight rollover and SQLite EXPLAIN/benchma
     assert.ok(elapsed < 2000, 'financialReport took ' + elapsed + 'ms');
   } finally { sql.close(); }
 });
+
+test('WEB-015 & desktop CLS guard: hero-grid uses align-items:start with reserved height and build emits minified services-data.js', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  assert.match(css, /\.hero-grid\s*\{[^}]*align-items:\s*start;[^}]*min-height:\s*760px;/);
+  const buildSrc = readFileSync(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
+  assert.match(buildSrc, /writeFile\(path\.join\(output,\s*'services-data\.js'\),\s*`export const CONFIG=\$\{JSON\.stringify\(CONFIG\)\};export const services=\$\{JSON\.stringify\(services\)\};\\n`\)/);
+});
