@@ -26,6 +26,7 @@ function updateFavorites(){ $$('[data-favorite]').forEach(b=>{const selected=fav
 function addBasket(id,quantity=1){if(!services.some(s=>s.id===id&&s.orderable!==false&&!stockBlocked(s))||!Number.isInteger(quantity)||quantity<1||quantity>99)return;const row=basket.find(s=>s.id===id);if(row){if(row.quantity+quantity>99){showToast('Jumlah maksimal 99.');return;}row.quantity+=quantity;}else{if(basket.length>=50){showToast('Keranjang sudah penuh.');return;}basket.push({id,quantity});}const saved=saveStore('nexoraid-basket',basket);updateBasketNav();renderBasket();showToast(saved?'Ditambahkan ke keranjang.':'Ditambahkan untuk sesi halaman ini; penyimpanan browser tidak tersedia.');}
 updateBasketNav();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let motionPaused = false;
 const icons = {
   gaming: '<path d="M6 8h12l3 10a2 2 0 0 1-3 2l-4-3h-4l-4 3a2 2 0 0 1-3-2L6 8Z"/><path d="M7 12h4m-2-2v4m7-2h.01M18 14h.01M9 8V5h6"/>',
   accounts: '<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9" r="2.5"/><path d="M7.5 17c0-4 9-4 9 0"/>',
@@ -141,6 +142,41 @@ function setupMarketplaceAccount(){
  refreshAccount();
 }
 setupMarketplaceAccount();
+const ticker = $('.ticker');
+function renderHomeSections(list) {
+  if (!ticker) return;
+  const directoryIds = Object.keys(categories).filter(category => category !== 'all');
+  const directoryLabels = {gaming: 'Gaming', accounts: 'Akun Game', software: 'Software', mobile: 'Mobile', seller: 'Mitra'};
+  const directoryLinks = directoryIds.map((category, index) => {
+    const count = list.filter(service => service.category === category).length;
+    return `<a class="directory-card" href="layanan.html?category=${encodeURIComponent(category)}"><span class="directory-index">${String(index + 1).padStart(2, '0')}</span><span class="directory-copy"><strong>${esc(directoryLabels[category])}</strong><small>${count.toLocaleString('id-ID')} LAYANAN</small></span><span class="directory-arrow" aria-hidden="true">↗</span></a>`;
+  }).join('');
+  const commandMarkup = `<section class="command-center reveal" aria-labelledby="commandCenterTitle"><div class="container">
+    <div class="command-center-head"><div><span class="kicker">KATEGORI LAYANAN</span><h2 id="commandCenterTitle">Jelajahi kategori</h2></div><p>Pilih sesuai kebutuhan</p></div>
+    <div class="directory-grid">${directoryLinks}</div>
+    <div class="system-strip"><span class="system-online">KATALOG DIMUAT</span><span>KATALOG <b>${list.length}</b> LAYANAN</span><span>KATEGORI <b>${directoryIds.length}</b></span><span>BANTUAN MELALUI DISCORD</span></div>
+  </div></section>`;
+  const showcaseCards = HOME_FEATURED_IDS.map(id => list.find(service => service.id === id)).filter(Boolean).map(service => `<a class="showcase-card" href="${serviceHref(service.id)}">
+    <span class="showcase-visual showcase-visual--${esc(service.category)}" aria-hidden="true"><span class="showcase-gridlines"></span><span class="showcase-index">NEXO / ${esc(service.category.toUpperCase())}</span><span class="showcase-icon">${icon(service.category)}</span><span class="showcase-scan"></span></span>
+    <span class="showcase-info"><span class="showcase-category">${esc(categories[service.category])}</span><strong>${esc(service.name)}</strong><span class="showcase-price">${esc(service.price)}</span></span><span class="showcase-open" aria-hidden="true">↗</span>
+  </a>`).join('');
+  const showcaseMarkup = `<section class="showcase-section" id="showcaseSection" aria-labelledby="showcaseTitle"><div class="container">
+    <div class="showcase-heading"><div><span class="kicker">PILIHAN LAYANAN</span><h2 id="showcaseTitle">Pilihan layanan unggulan</h2></div><a class="text-link" href="layanan.html">Jelajahi katalog ↗</a></div>
+    <div class="showcase-grid">${showcaseCards}</div>
+    <p class="showcase-disclaimer">Butuh bantuan memilih paket? <a href="kontak.html">Hubungi tim NEXORAID</a>.</p>
+  </div></section>`;
+  const existingCommand = document.querySelector('.command-center');
+  const existingShowcase = $('#showcaseSection');
+  if (existingCommand && existingShowcase) {
+    existingCommand.outerHTML = commandMarkup;
+    existingShowcase.outerHTML = showcaseMarkup;
+  } else {
+    ticker.insertAdjacentHTML('afterend', commandMarkup);
+    ticker.nextElementSibling.insertAdjacentHTML('afterend', showcaseMarkup);
+  }
+  reveal();
+}
+renderHomeSections(baselineServices);
 const catalogue=await cataloguePromise;
 const services=catalogue.services;
 const enrollment=sellerEnrollmentDisplay(services,catalogue.live);
@@ -177,7 +213,6 @@ addEventListener('pageshow',e=>{if(e.persisted){basket=restoreStorefrontBasket()
 
 
 const motionButton = $('#motionToggle');
-let motionPaused = false;
 try { motionPaused = sessionStorage.getItem('nexoraid-motion') === 'paused'; } catch { /* Optional storage. */ }
 function updateMotion() {
   document.documentElement.classList.toggle('motion-paused', motionPaused || reducedMotion.matches);
@@ -199,38 +234,17 @@ if (heroArt) {
 const homeProof = $('.hero-proof');
 if (homeProof) {
   homeProof.querySelector('span').textContent = `${services.length} layanan di katalog`;
-  homeProof.insertAdjacentHTML('afterend', `<form class="terminal-search" id="homeSearch" action="layanan.html" method="get" role="search">
+  const searchMarkup = `<form class="terminal-search" id="homeSearch" action="layanan.html" method="get" role="search">
     <label for="homeSearchInput"><span class="terminal-prompt">NEXORAID</span> Cari layanan</label>
     <div class="terminal-search-box"><span class="terminal-search-symbol" aria-hidden="true">&gt;</span><input id="homeSearchInput" name="q" type="search" placeholder="Cari GTA, Windows, akun game..." autocomplete="off" aria-controls="homeSearchResults" aria-expanded="false" aria-label="Cari layanan"><kbd aria-hidden="true">CTRL K</kbd><button type="submit">CARI ↵</button></div>
     <div class="terminal-results" id="homeSearchResults" role="listbox" aria-label="Hasil pencarian" hidden></div>
     <p class="terminal-hint"><strong>Tips:</strong><span>ketik untuk melihat hasil cepat · tekan / atau Ctrl K untuk mencari</span></p>
-  </form>`);
+  </form>`;
+  const searchSlot = $('#homeSearchSlot');
+  if (searchSlot) searchSlot.innerHTML = searchMarkup;
+  else homeProof.insertAdjacentHTML('afterend', searchMarkup);
 }
-const ticker = $('.ticker');
-if (ticker) {
-  const directoryIds = Object.keys(categories).filter(category => category !== 'all');
-  const directoryLabels = {gaming: 'Gaming', accounts: 'Akun Game', software: 'Software', mobile: 'Mobile', seller: 'Mitra'};
-  const directoryLinks = directoryIds.map((category, index) => {
-    const count = services.filter(service => service.category === category).length;
-    return `<a class="directory-card" href="layanan.html?category=${encodeURIComponent(category)}"><span class="directory-index">${String(index + 1).padStart(2, '0')}</span><span class="directory-copy"><strong>${esc(directoryLabels[category])}</strong><small>${count.toLocaleString('id-ID')} LAYANAN</small></span><span class="directory-arrow" aria-hidden="true">↗</span></a>`;
-  }).join('');
-  ticker.insertAdjacentHTML('afterend', `<section class="command-center reveal" aria-labelledby="commandCenterTitle"><div class="container">
-    <div class="command-center-head"><div><span class="kicker">KATEGORI LAYANAN</span><h2 id="commandCenterTitle">Jelajahi kategori</h2></div><p>Pilih sesuai kebutuhan</p></div>
-    <div class="directory-grid">${directoryLinks}</div>
-    <div class="system-strip"><span class="system-online">KATALOG DIMUAT</span><span>KATALOG <b>${services.length}</b> LAYANAN</span><span>KATEGORI <b>${directoryIds.length}</b></span><span>BANTUAN MELALUI DISCORD</span></div>
-  </div></section>`);
-  const showcaseIds = HOME_FEATURED_IDS;
-  const showcaseCards = showcaseIds.map(id => services.find(service => service.id === id)).filter(Boolean).map(service => `<a class="showcase-card" href="${serviceHref(service.id)}">
-    <span class="showcase-visual showcase-visual--${esc(service.category)}" aria-hidden="true"><span class="showcase-gridlines"></span><span class="showcase-index">NEXO / ${esc(service.category.toUpperCase())}</span><span class="showcase-icon">${icon(service.category)}</span><span class="showcase-scan"></span></span>
-    <span class="showcase-info"><span class="showcase-category">${esc(categories[service.category])}</span><strong>${esc(service.name)}</strong><span class="showcase-price">${esc(service.price)}</span></span><span class="showcase-open" aria-hidden="true">↗</span>
-  </a>`).join('');
-  ticker.nextElementSibling.insertAdjacentHTML('afterend', `<section class="showcase-section" id="showcaseSection" aria-labelledby="showcaseTitle"><div class="container">
-    <div class="showcase-heading"><div><span class="kicker">PILIHAN LAYANAN</span><h2 id="showcaseTitle">Pilihan layanan unggulan</h2></div><a class="text-link" href="layanan.html">Jelajahi katalog ↗</a></div>
-    <div class="showcase-grid">${showcaseCards}</div>
-    <p class="showcase-disclaimer">Butuh bantuan memilih paket? <a href="kontak.html">Hubungi tim NEXORAID</a>.</p>
-  </div></section>`);
-  reveal();
-}
+if (ticker) renderHomeSections(services);
 const homeSearchInput = $('#homeSearchInput');
 const homeSearchResults = $('#homeSearchResults');
 if(homeSearchInput){homeSearchInput.setAttribute('role','combobox');homeSearchInput.setAttribute('aria-autocomplete','list');homeSearchInput.setAttribute('aria-haspopup','listbox');}

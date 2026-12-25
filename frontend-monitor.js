@@ -1,5 +1,6 @@
 // Only fixed, anonymous best-effort signals; never capture exception content.
 (()=> {
+ if(typeof document!=='undefined')document.documentElement?.classList?.add('js-nav');
  if(location.origin!=='https://nexoraid-v4.nexoraid.workers.dev')return;
  const sent=new Map(),pending=new Set();
  function signal(kind){
