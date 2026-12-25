@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080d1a">
+<title>Detail Unduhan — NEXORAID Download Center</title><meta name="description" content="Detail versi, ukuran file, SHA-256 checksum, mirror unduhan, changelog, spesifikasi sistem, dan panduan instalasi NEXORAID Download Center.">
+<meta property="og:title" content="Detail Unduhan — NEXORAID Download Center"><meta property="og:description" content="Detail versi, ukuran file, SHA-256 checksum, mirror unduhan, changelog, spesifikasi sistem, dan panduan instalasi NEXORAID Download Center."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="premium.css"><link rel="stylesheet" href="downloads.css">
+<script type="module" src="app.js"></script><script type="module" src="downloads.js"></script><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://nexoraid-v4.nexoraid.workers.dev; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'"></head><body data-dl-page="detail"><a class="skip-link" href="#main">Langsung ke konten</a>
+ <header class="site-header"><div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div><div class="container nav-wrap">
+ <a class="brand" href="index.html" aria-label="NEXORAID Beranda"><img src="assets/logo.svg" width="34" height="34" alt=""><span>NEXO<span class="brand-accent">RAID</span></span></a>
+ <button type="button" class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="navMenu"><span></span><span></span></button>
+ <nav class="nav" id="navMenu" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="layanan.html">Layanan</a><a href="downloads.html" aria-current="page">Download</a><a href="keranjang.html" id="basketNav">Keranjang</a><a href="seller.html">Mitra</a><a href="faq.html">Bantuan</a><a class="btn btn-primary" id="accountNav" href="login.html">Masuk / Dasbor</a></nav></div></header>
+ <main id="main"><section class="page-section"><div class="container" id="dlDetailRoot">
+  <nav class="breadcrumbs" aria-label="Jejak navigasi"><a href="index.html">Beranda</a><span>/</span><a href="downloads.html">Download Center</a><span>/</span><span id="dlCrumbName" aria-current="page">Detail</span></nav>
+  <div id="dlDetailSkeleton" class="dl-skeleton" aria-hidden="true"></div>
+  <div id="dlDetailError" class="dl-alert dl-alert--danger" role="alert" hidden></div>
+  <div id="dlDetailContent" hidden>
+   <section class="dl-banner" id="dlHeroBanner"></section>
+   <div id="dlDisclaimerBox" class="dl-alert" role="note" hidden></div>
+   <div id="dlAccessNotice" class="dl-alert dl-alert--info" role="status" hidden></div>
+
+   <section class="dl-panel" aria-labelledby="dlFilesHeading">
+    <div class="dl-banner-head">
+     <div><h2 id="dlFilesHeading">File rilis &amp; pilihan mirror</h2><p id="dlReleaseSummary">Pilih rilis dan mirror aktif yang sesuai.</p></div>
+     <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center">
+      <label><span class="sr-only">Pilih versi rilis</span><select id="dlReleaseSelect" hidden></select></label>
+      <button type="button" id="dlReportBtn" class="btn btn-ghost">Laporkan link bermasalah</button>
+     </div>
+    </div>
+    <div id="dlManagerNote" class="dl-alert dl-alert--info" hidden></div>
+    <div id="dlFilesContainer" class="dl-file-list"></div>
+   </section>
+
+   <section class="dl-panel" style="margin-top:1rem" aria-labelledby="dlVerifyHeading">
+    <h2 id="dlVerifyHeading">Verifikasi integritas SHA-256 (lokal di browser)</h2>
+    <p>Pilih file hasil unduhan Anda untuk menghitung SHA-256 secara lokal menggunakan WebCrypto tanpa mengunggah file ke server.</p>
+    <div class="dl-verifier">
+     <label><span class="sr-only">Pilih file untuk cek SHA-256</span><input type="file" id="dlVerifyFileInput"></label>
+     <label style="flex:1 1 200px;min-width:0;max-width:100%"><span class="sr-only">Checksum SHA-256 referensi</span><input type="text" id="dlVerifyExpected" placeholder="Tempel SHA-256 referensi (64 karakter hex)..." maxlength="64" style="width:100%;min-height:44px;padding:0.5rem 0.75rem;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:#0f172a;color:#f8fafc;font:inherit"></label>
+    </div>
+    <p id="dlVerifyResult" role="status" aria-live="polite" style="margin-top:0.75rem"></p>
+   </section>
+
+   <div class="dl-two-col">
+    <section class="dl-panel" aria-labelledby="dlInstallHeading"><h2 id="dlInstallHeading">Panduan instalasi</h2><pre id="dlInstallGuide" class="dl-pre"></pre></section>
+    <section class="dl-panel" aria-labelledby="dlChangelogHeading"><h2 id="dlChangelogHeading">Changelog rilis</h2><pre id="dlChangelog" class="dl-pre"></pre></section>
+   </div>
+
+   <div class="dl-two-col">
+    <section class="dl-panel" aria-labelledby="dlMinReqHeading"><h2 id="dlMinReqHeading">Minimum System Requirements</h2><pre id="dlMinReq" class="dl-pre"></pre></section>
+    <section class="dl-panel" aria-labelledby="dlRecReqHeading"><h2 id="dlRecReqHeading">Recommended System Requirements</h2><pre id="dlRecReq" class="dl-pre"></pre></section>
+   </div>
+
+   <div class="dl-two-col">
+    <section class="dl-panel" aria-labelledby="dlCompatHeading"><h2 id="dlCompatHeading">Kompatibilitas &amp; Known Issues</h2><h3>Kompatibilitas</h3><pre id="dlCompat" class="dl-pre"></pre><h3 style="margin-top:1rem">Known Issues</h3><pre id="dlKnownIssues" class="dl-pre"></pre></section>
+    <section class="dl-panel" aria-labelledby="dlTroubleHeading"><h2 id="dlTroubleHeading">Troubleshooting</h2><pre id="dlTrouble" class="dl-pre"></pre></section>
+   </div>
+  </div>
+  <noscript><p class="dl-alert">Halaman detail unduhan membutuhkan JavaScript. Kembali ke <a href="downloads.html">Download Center</a>.</p></noscript>
+ </div></section></main>
+
+ <dialog id="dlReportDialog" class="dl-dialog" aria-labelledby="dlReportTitle">
+  <h2 id="dlReportTitle">Laporkan link bermasalah</h2>
+  <p>Laporan dikirim ke tim Management &amp; Owner NEXORAID (perlu sesi login Discord).</p>
+  <form id="dlReportForm">
+   <label>Alasan laporan
+    <select id="dlReportReason" required>
+     <option value="broken_link">Tautan mati / 404</option>
+     <option value="corrupted_checksum">File rusak / SHA-256 tidak cocok</option>
+     <option value="slow_mirror">Mirror sangat lambat</option>
+     <option value="quota_exceeded">Kuota mirror penuh</option>
+     <option value="malware_concern">Dugaan keamanan / antivirus</option>
+     <option value="outdated_version">Versi usang</option>
+     <option value="other">Lainnya</option>
+    </select>
+   </label>
+   <label>Detail tambahan (opsional)<textarea id="dlReportDetails" rows="4" maxlength="1000" placeholder="Jelaskan mirror mana yang bermasalah, kode error, atau gejala lainnya..."></textarea></label>
+   <p id="dlReportStatus" role="status" aria-live="polite"></p>
+   <div class="dl-dialog-actions">
+    <button type="button" id="dlReportCancel" class="btn btn-ghost">Batal</button>
+    <button type="submit" id="dlReportSubmit" class="btn btn-primary">Kirim laporan</button>
+   </div>
+  </form>
+ </dialog>
+
+ <footer class="footer"><div class="container footer-top"><div><a class="brand" href="index.html">NEXO<span class="brand-accent">RAID</span></a><p>Layanan gaming dan teknologi digital.</p></div><div><h2>Jelajahi</h2><a href="layanan.html?category=gaming">Gaming</a><a href="layanan.html?category=accounts">Akun Game</a><a href="layanan.html?category=software">Software</a><a href="layanan.html?category=mobile">Mobile</a><a href="downloads.html">Download Center</a></div><div><h2>Bantuan</h2><a href="cara-order.html">Cara Pemesanan</a><a href="faq.html">FAQ</a><a href="seller.html">Program Mitra</a><a href="https://discord.com/channels/1487728359482851348/1505557388969644052" target="_blank" rel="noopener noreferrer" data-discord-link>Tiket Discord ↗</a></div><div><h2>Informasi</h2><a href="tentang.html">Tentang kami</a><a href="harga.html">Daftar harga</a><a href="promo.html">Penawaran</a><a href="kontak.html">Kontak resmi</a><a href="kebijakan.html">Ketentuan &amp; privasi</a><a href="login.html">Masuk / Dasbor</a></div><div class="footer-note"><span class="kicker">HUBUNGI KAMI</span><p>Pesan dan pantau tagihan di website. Hubungi tim melalui tiket resmi jika perlu bantuan.</p><button type="button" id="motionToggle" class="motion-toggle" aria-pressed="false">Jeda animasi</button></div></div><div class="container footer-bottom"><span>© <span data-year>2026</span> NEXORAID.</span><span>GAMING · SOFTWARE · MOBILE</span></div></footer>
+ <button class="back-to-top" id="backToTop" type="button" aria-label="Kembali ke atas">↑</button><div class="toast" id="toast" role="status" aria-live="polite"></div>
+ <dialog id="copyDialog" class="copy-dialog" aria-labelledby="copyTitle"><h2 id="copyTitle">Salin secara manual</h2><p>Browser belum mengizinkan penyalinan otomatis. Pilih teks berikut lalu salin.</p><label for="copyFallback" class="sr-only">Teks untuk disalin</label><textarea id="copyFallback" readonly rows="9"></textarea><button type="button" id="closeCopyDialog" class="btn btn-primary">Selesai</button></dialog>
+</body></html>

@@ -204,7 +204,7 @@ addEventListener('storage',event=>{if(event.key==='nexoraid-favorites'||event.ke
 
 if(menu&&marketplaceAccountOrigin(location.origin)){
  const mobileNav=document.createElement('nav');mobileNav.className='marketplace-mobile-nav';mobileNav.setAttribute('aria-label','Navigasi belanja cepat');
- for(const [label,href] of [['Beranda','/'],['Layanan','/layanan.html'],['Keranjang','/keranjang.html'],['Pesanan','/portal.html?view=orders'],['Akun','/portal.html?view=account']]){
+ for(const [label,href] of [['Beranda','/'],['Layanan','/layanan.html'],['Unduh','/downloads.html'],['Keranjang','/keranjang.html'],['Pesanan','/portal.html?view=orders'],['Akun','/portal.html?view=account']]){
   const a=document.createElement('a');a.href=href;a.textContent=label;if(new URL(a.href).pathname===location.pathname&& !a.search)a.setAttribute('aria-current','page');mobileNav.append(a);
  }
  document.body.append(mobileNav);document.body.classList.add('marketplace-mobile-ready');
