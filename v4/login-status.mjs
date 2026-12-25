@@ -16,21 +16,28 @@ function ensureUatForm(){
 }
 function setState(state){ensureUatForm();document.getElementById('loginAvailability').hidden=state==='ready';document.getElementById('welcome').hidden=state!=='ready';const uat=document.getElementById('uatLogin');if(uat)uat.hidden=state!=='maintenance'||!uatEnabled;body.dataset.loginState=state;}
 let pending=false;
-async function refresh(){
- if(pending||document.hidden||navigator.onLine===false)return;
- pending=true;
- const initial=body.dataset.loginState;
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),8000);
+async function fetchStatus(){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
  try{
   const response=await fetch(origin+'/api/login-status',{cache:'no-store',credentials:'omit',signal:controller.signal});
   if(!response.ok)throw Error('status unavailable');
   const value=await response.json();
   if(typeof value.maintenance!=='boolean'||typeof value.login_configured!=='boolean'||value.uat_login_enabled!==undefined&&typeof value.uat_login_enabled!=='boolean')throw Error('invalid status');
+  return value;
+ }finally{clearTimeout(timeout);}
+}
+async function refresh(){
+ if(pending||document.hidden||navigator.onLine===false)return;
+ pending=true;
+ const initial=body.dataset.loginState;
+ try{
+  let value;
+  try{value=await fetchStatus();}
+  catch{if(initial!=='ready')throw Error('unavailable');await new Promise(r=>setTimeout(r,600));value=await fetchStatus();}
   uatEnabled=value.uat_login_enabled===true;
   setState(value.maintenance?'maintenance':value.login_configured?'ready':'unavailable');
  }catch{setState(initial==='maintenance'?'maintenance':'unavailable');}
- finally{clearTimeout(timeout);pending=false;}
+ finally{pending=false;}
 }
 refresh();
 window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});

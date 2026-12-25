@@ -20,14 +20,27 @@ export function renderCatalogImages({host,root=host,services,node,api,refresh}){
   reloadRequired=true;let committed=false;
   select.disabled=save.disabled=remove.disabled=true;form.setAttribute('aria-busy','true');
   try{
-   const response=await fetch('/api/business/catalog-images/'+s.id+(removing?'/remove':''),{method:'POST',cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(20000),headers:{'x-catalog-image-revision':s.image_revision||'none','x-catalog-image-approved':'yes',...(removing?{}:{'content-type':image.type})},...(removing?{}:{body:image})});
-   if(response.status===401){await api('me');feedback.textContent='Sesi berakhir. Muat ulang dashboard.';feedback.setAttribute('role','alert');return;}
-   const result=await response.json().catch(()=>null);
-   if(!response.ok||result?.ok!==true){
-    if([400,413,415,422].includes(response.status)&&result?.ok===false){
-     reloadRequired=false;feedback.textContent='Gambar ditolak. Periksa file dan coba lagi.';feedback.setAttribute('role','alert');return;
+   const reqPath='business/catalog-images/'+s.id+(removing?'/remove':'');
+   const reqOpts={method:'POST',credentials:'same-origin',headers:{'x-catalog-image-revision':s.image_revision||'none','x-catalog-image-approved':'yes',...(removing?{}:{'content-type':image.type})},...(removing?{}:{body:image})};
+   let result;
+   if(typeof api?.send==='function'){
+    try{result=await api.send(reqPath,reqOpts);}
+    catch(e){
+     if(e?.status===401||/Sesi.*berakhir|kedaluwarsa/i.test(String(e?.message))){feedback.textContent='Sesi berakhir. Muat ulang dashboard.';feedback.setAttribute('role','alert');return;}
+     if([400,413,415,422].includes(e?.status)&&e?.validError){reloadRequired=false;feedback.textContent='Gambar ditolak. Periksa file dan coba lagi.';feedback.setAttribute('role','alert');return;}
+     throw e;
     }
-    throw Error('Unverified image result');
+    if(result?.ok!==true)throw Error('Unverified image result');
+   }else{
+    const response=await fetch('/api/'+reqPath,{...reqOpts,cache:'no-store',signal:AbortSignal.timeout(30000)});
+    if(response.status===401){try{await api('me');}catch{}feedback.textContent='Sesi berakhir. Muat ulang dashboard.';feedback.setAttribute('role','alert');return;}
+    result=await response.json().catch(()=>null);
+    if(!response.ok||result?.ok!==true){
+     if([400,413,415,422].includes(response.status)&&result?.ok===false){
+      reloadRequired=false;feedback.textContent='Gambar ditolak. Periksa file dan coba lagi.';feedback.setAttribute('role','alert');return;
+     }
+     throw Error('Unverified image result');
+    }
    }
    committed=true;
    if(!current())return;

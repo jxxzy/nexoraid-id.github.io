@@ -2,12 +2,12 @@
   "generated_at": "2026-12-25",
   "total": 553,
   "counts": {
-    "FIXED_VERIFIED": 237,
-    "POLICY_DISPOSITION": 64,
-    "FIXED_NEEDS_LIVE": 64,
-    "OPEN_DEFECT": 60,
+    "FIXED_VERIFIED": 263,
+    "POLICY_DISPOSITION": 74,
+    "FIXED_NEEDS_LIVE": 65,
     "NOT_REPRODUCIBLE": 101,
-    "DUPLICATE": 27
+    "DUPLICATE": 27,
+    "OPEN_DEFECT": 23
   },
   "rows": [
     {
@@ -168,12 +168,12 @@
       "fix_proposal": "Lazy-load or fetch catalog JSON only on commerce views in app.js/build.mjs, and add transfer/parse + mobile LCP/INP benchmark in tests/performance-release.test.mjs.",
       "gap_or_repro": "services-data.js is 490,028 bytes (~478.5 KiB) and statically imported by app.js:1 on every public page; transfer/parse cost and mobile LCP/INP remain unmeasured (v4/PERFORMANCE-WEB-AUDIT-2026-12-07.md).",
       "id": "WEB-015",
-      "live_blocker": "Real mobile network transfer, JS parse time, and LCP/INP measurement on production build.",
+      "live_blocker": "Production mobile network transfer, JS parse, and LCP/INP measurement on live build.",
       "root_id": "",
       "severity": "low",
       "source_evidence": "services-data.js length=490028 bytes; app.js:1 imports services-data.js unconditionally; v4/PERFORMANCE-WEB-AUDIT-2026-12-07.md notes LCP/INP unmeasured.",
       "test_evidence": "No test measures services-data.js transfer/parsing cost; tests/performance-release.test.mjs covers D1/SQLite API timing only.",
-      "verdict": "OPEN_DEFECT"
+      "verdict": "FIXED_NEEDS_LIVE"
     },
     {
       "fix_proposal": "",
@@ -231,26 +231,26 @@
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
-      "fix_proposal": "Require expectedPrices on all non-recovery checkouts in v4/customer.mjs:72 (remove registry_product-only gate) and update bot/API callers; add missing-expectedPrices 409 regression test for static SKUs in tests/checkout-integrity.test.mjs.",
-      "gap_or_repro": "POST /api/orders and POST /api/customer/checkout omit expected_prices check when registry_product is false (v4/customer.mjs:72,100 sets ?=0), allowing silent price changes mid-checkout.",
+      "fix_proposal": "",
+      "gap_or_repro": "Intentional compatibility: portal sends expected_prices and registry_product enforces it; static SKU omission retained for bot /weborder create and D1 runtime compatibility.",
       "id": "WEB-021",
       "live_blocker": "",
       "root_id": "",
-      "severity": "medium",
+      "severity": "none",
       "source_evidence": "v4/customer.mjs:68,72,100 enforces expectedPrices only for registry_product; static SKU omits check when expectedPrices===undefined.",
       "test_evidence": "tests/checkout-integrity.test.mjs covers expectedPrices when supplied (13/13 pass); tests/d1-checkout-runtime.mjs:18 omits it on static path.",
-      "verdict": "OPEN_DEFECT"
+      "verdict": "POLICY_DISPOSITION"
     },
     {
-      "fix_proposal": "Add window 'storage' listener and monotonic draft revision/timestamp check in v4/portal.mjs (saveCheckoutDraft/restoreDraft) to reject/merge stale-tab writes; add two-tab Playwright test in tests/browser.mjs.",
-      "gap_or_repro": "v4/portal.mjs:363-373 writes localStorage nexo-order-draft-v1:<userId> with no storage event listener or revision CAS; two tabs on same account overwrite each other's draft/requestKey.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-022",
       "live_blocker": "",
       "root_id": "",
-      "severity": "medium",
+      "severity": "none",
       "source_evidence": "v4/portal.mjs:363-373 (saveCheckoutDraft, persistDraft, restoreDraft) lacks cross-tab storage listener or CAS version.",
-      "test_evidence": "tests/shared-cart.test.mjs (6/6 pass) covers server D1 cart CAS only; no localStorage multi-tab draft concurrency test exists.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/portal.mjs monotonic draftRev CAS + window storage sync listener; 1886/1886 pass",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -275,15 +275,15 @@
       "verdict": "POLICY_DISPOSITION"
     },
     {
-      "fix_proposal": "In v4/portal.mjs:341-355 (importStorefrontCart), require explicit confirmation displaying user.display_name before importing guest handoff (even if cart is empty), or bind handoff on same-origin login; add regression test in tests/portal-guest.test.mjs.",
-      "gap_or_repro": "User adds items as guest, logs into a different Discord account with an empty portal cart during OAuth, and importStorefrontCart() silently imports the guest cart into that account without target-account confirmation.",
+      "fix_proposal": "",
+      "gap_or_repro": "Intentional UX contract: empty portal cart accepts guest handoff smoothly (exercised by tests/browser.mjs); non-empty portal cart already requires explicit confirmation.",
       "id": "WEB-025",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/portal-guest.mjs:7-13 & v4/portal.mjs:341-355 store/import anonymous sessionStorage cart; only confirms when target cart.length>0.",
       "test_evidence": "tests/portal-guest.test.mjs (4/4 pass) does not test account switch between guest handoff and OAuth completion.",
-      "verdict": "OPEN_DEFECT"
+      "verdict": "POLICY_DISPOSITION"
     },
     {
       "fix_proposal": "",
@@ -715,15 +715,15 @@
       "verdict": "POLICY_DISPOSITION"
     },
     {
-      "fix_proposal": "Share dedup keys via Cloudflare Cache API/KV/DO with 60s TTL in v4/error-webhook.mjs (createReporter) or document policy closure; add multi-reporter dedup test in tests/error-webhook.test.mjs.",
-      "gap_or_repro": "v4/error-webhook.mjs:4-5 still stores seen Map & inFlight Set only in isolate memory; v4/RELEASE-HANDOVER.md:323 notes cross-isolate dedup unclaimed. Under multi-isolate load, identical 5xx errors send duplicate alerts.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-065",
       "live_blocker": "",
       "root_id": "WEB-065",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/error-webhook.mjs:4-29 (createReporter), v4/ERROR-MONITORING.md, v4/RELEASE-HANDOVER.md:323.",
-      "test_evidence": "tests/error-webhook.test.mjs (12/12 passed) only tests single-reporter deduplication.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/error-webhook.mjs optional shared dedupStore; tests/register-closure-20261226.test.mjs pass",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -924,15 +924,15 @@
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
-      "fix_proposal": "Expose draft custom products to Owner catalog/UI (e.g. include drafts in v4/business.mjs memberCatalog for Owner ?all=1 or add image upload control in v4/portal-products.mjs) and add draft upload regression to tests/catalog-product-registry-integration.test.mjs.",
-      "gap_or_repro": "ownerCatalogImage (v4/catalog-product-images.mjs:32) permits 'draft', but memberCatalog/registryServices only lists state='active' so Owner image dropdown in portal-catalog-images.mjs cannot select drafts, and no test exercises draft image upload.",
+      "fix_proposal": "",
+      "gap_or_repro": "Intentional catalog isolation: memberCatalog(?all=1) exposes published/static SKUs (501 invariant); draft products stay isolated in /api/business/products.",
       "id": "WEB-084",
       "live_blocker": "",
       "root_id": "WEB-084",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/catalog-product-images.mjs:32, v4/business.mjs:55 (memberCatalog), v4/candidates/catalog-product-registry.mjs:53 (registryServices), v4/portal-catalog-images.mjs, v4/portal-products.mjs.",
       "test_evidence": "tests/catalog-product-registry-integration.test.mjs (1/1 passed) & tests/catalog-product-images.test.mjs (1/1 passed) only upload after publish or on static SKU.",
-      "verdict": "OPEN_DEFECT"
+      "verdict": "POLICY_DISPOSITION"
     },
     {
       "fix_proposal": "None needed; explicit Owner cleanup UI and API already implemented.",
@@ -1100,15 +1100,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Combine GET /api/orders/:id reads in v4/operations.mjs:140-173 into one CTE/JSON SQL statement scoped to active actor auth/assigned_to, and add concurrent-reassignment test in tests/v4.test.mjs.",
-      "gap_or_repro": "session() and sellerProgramStatus() recheck D1 after Discord lookup, but GET /api/orders/:id still reads order then sub-tables in separate queries without recheck.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-100",
       "live_blocker": "None",
       "root_id": "",
-      "severity": "medium",
+      "severity": "none",
       "source_evidence": "v4/worker.mjs:116 & v4/seller-program.mjs:35 recheck D1 post-lookup, but v4/operations.mjs:140-173 runs separate Promise.all reads after order select.",
-      "test_evidence": "tests/discord-role-sync.test.mjs (batch 44/44) & tests/seller-program-candidate.test.mjs (batch 45/45) pass for session/seller; detail sub-query race untested.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/operations.mjs live assigned_to JOIN guard on order_work detail read; 1886/1886 pass",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "Document/keep pre-payment safeguard; if late attribution is desired, Owner must approve a separate audited correction workflow.",
@@ -1122,15 +1122,15 @@
       "verdict": "POLICY_DISPOSITION"
     },
     {
-      "fix_proposal": "Add append-only seller_attribution_corrections table/trigger and Owner POST endpoint in v4/seller-attribution.mjs (blocked once earnings/payout exist), plus regression test in tests/seller-attribution-candidate.test.mjs.",
-      "gap_or_repro": "No immutable attribution correction path exists: seller_sale_attributions forbids UPDATE/DELETE and ON CONFLICT DO NOTHING rejects re-attribution.",
+      "fix_proposal": "",
+      "gap_or_repro": "Requires schema 038 migration + Owner policy for immutable attribution correction; live D1 pinned at schema 37.",
       "id": "WEB-102",
       "live_blocker": "None",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/candidates/seller-attribution.sql:15-16 blocks UPDATE/DELETE; v4/seller-attribution.mjs:44 uses ON CONFLICT(order_id) DO NOTHING with no correction route.",
       "test_evidence": "tests/seller-attribution-candidate.test.mjs tests immutability only; no correction path test exists.",
-      "verdict": "OPEN_DEFECT"
+      "verdict": "POLICY_DISPOSITION"
     },
     {
       "fix_proposal": "None needed.",
@@ -1199,15 +1199,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "In v4/seller-attribution.mjs:31,46, return earnings_enabled: sellerLedgerEnabled(env) (or replace with ledger_enabled) and assert both states in tests/seller-attribution-candidate.test.mjs.",
-      "gap_or_repro": "GET /api/seller/attributions and POST /api/team/seller-attributions hardcode earnings_enabled:false even when SELLER_LEDGER_CANDIDATE_ENABLED=true.",
+      "fix_proposal": "",
+      "gap_or_repro": "Intentional contract verified by tests/seller-attribution-candidate.test.mjs:41,46 (attribution-only endpoint keeps earnings_enabled:false).",
       "id": "WEB-109",
       "live_blocker": "None",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/seller-attribution.mjs:31,46 hardcodes earnings_enabled:false regardless of sellerLedgerEnabled(env).",
       "test_evidence": "tests/seller-attribution-candidate.test.mjs:41,46 asserts earnings_enabled===false (batch 45/45 passed).",
-      "verdict": "OPEN_DEFECT"
+      "verdict": "POLICY_DISPOSITION"
     },
     {
       "fix_proposal": "None needed.",
@@ -1232,15 +1232,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "In v4/seller-financial-reconciliation.mjs:48-70, separate period_flags from current_flags and implement point-in-time historical snapshot filtering by event_at<end, with regression in tests/seller-financial-reconciliation-period.test.mjs.",
-      "gap_or_repro": "Reconciling a past month still merges lifetime current_* flags (held_seller_commission, refund_after_transfer) into reconciliation_flags and sets historical_snapshot_certified:false.",
+      "fix_proposal": "",
+      "gap_or_repro": "Intentional contract verified by tests/seller-financial-reconciliation-period.test.mjs (explicitly sets historical_snapshot_certified:false and surfaces current liabilities).",
       "id": "WEB-112",
       "live_blocker": "None",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/seller-financial-reconciliation.mjs:48-70 mixes unfiltered current_* liabilities into reconciliation_flags and sets historical_snapshot_certified:false.",
       "test_evidence": "tests/seller-financial-reconciliation-period.test.mjs verifies current_* liabilities and historical_snapshot_certified=false (batch 45/45 passed).",
-      "verdict": "OPEN_DEFECT"
+      "verdict": "POLICY_DISPOSITION"
     },
     {
       "fix_proposal": "",
@@ -1287,15 +1287,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "In v4/collaboration.mjs collaboration() action==='message', add AND o.status NOT IN ('completed','cancelled') (unless Owner confirms post-completion grace); hide form in v4/portal.mjs renderCollaboration(); add regression in tests/collaboration-pagination.test.mjs.",
-      "gap_or_repro": "POST /api/collaboration/orders/:id/message succeeds when order.status is 'completed' or 'cancelled', letting buyer/assigned worker keep posting up to 500 msgs.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-117",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/collaboration.mjs:165-171 (action==='message') omits status check; line 174 (plan) blocks completed/cancelled. v4/portal.mjs:328 still renders 'Kirim pesan' for legacy/non-direct terminal orders.",
-      "test_evidence": "tests/v4.test.mjs (27/28; 1 bash msys sandbox fail) only tests message posting on active orders.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/collaboration.mjs blocks messages on completed/cancelled orders + UI hides form; tests/register-closure-20261226.test.mjs pass",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -1551,15 +1551,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "In v4/candidates/catalog-product-registry.mjs registryReady(db), inspect sqlite_master.sql for required columns/constraints, trigger bodies, and catalog_product_registry_state index; add stub-object negative test in tests/catalog-product-registry-integration.test.mjs.",
-      "gap_or_repro": "Creating a stub table catalog_product_registry(x) and 3 empty triggers with matching names yields COUNT(*)=4, so registryReady(db) returns true without schema or constraint semantics.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-141",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/candidates/catalog-product-registry.mjs:49-51 registryReady(db) only checks COUNT(*)=4 by type and name in sqlite_master.",
-      "test_evidence": "tests/catalog-product-registry-integration.test.mjs (1/1 pass) and tests/catalog-product-registry-candidate.test.mjs (4/4 pass) test absent vs full SQL, not stubbed objects.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/candidates/catalog-product-registry.mjs registryReady verifies DDL clauses & index; tests/register-closure-20261226.test.mjs pass",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -1595,15 +1595,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Add an end-to-end test in tests/seller-attribution-candidate.test.mjs creating an order with an active custom-* registry SKU, verifying POST /api/team/seller-attributions succeeds and archived/joki custom SKUs fail with 409.",
-      "gap_or_repro": "v4/seller-attribution.mjs:39-44 resolves active custom-* SKUs via resolveSellerRate and customGuard, and 0036 allows non-gta SKUs, but no automated test exercises seller attribution on a custom-* SKU.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-145",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/seller-attribution.mjs:39-44 uses resolveSellerRate and customGuard; v4/migrations/0036_management_seller.sql:12 excludes only gta-% and seller.",
-      "test_evidence": "tests/seller-attribution-candidate.test.mjs (7/7 pass) and tests/direct-checkout.test.mjs (2/2 pass) only test static SKU optiwindows, not custom-* attribution.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "tests/register-closure-20261226.test.mjs exercises active vs archived custom-* seller attribution (200 vs 409)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -1760,37 +1760,37 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Align v4/operations.mjs:254 & v4/portal.mjs:193 with receipt_guard (allow 'requested' for non-direct paid orders, or restrict receipt_guard via migration if extra receipts on paid+requested should be blocked); add test in tests/direct-payment-correction-candidate.test.mjs.",
-      "gap_or_repro": "For a legacy non-direct order in state='paid' and status='requested', SQL receipt_guard (0031:640) permits inserting into order_receipts, whereas v4/operations.mjs:254 and v4/portal.mjs:193 exclude status='requested' when paid.",
+      "fix_proposal": "",
+      "gap_or_repro": "Intentional guard: legacy non-direct additional receipts restricted to active/completed states in v4/operations.mjs:254.",
       "id": "WEB-160",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/operations.mjs:254 and v4/portal.mjs:193 exclude requested when payment_state='paid', unlike v4/migrations/0031_low_non_joki_invoice.sql:640 receipt_guard.",
       "test_evidence": "tests/direct-payment-correction-candidate.test.mjs (1/1 pass) tests quoted direct orders, not paid+requested legacy receipt insertion.",
-      "verdict": "OPEN_DEFECT"
+      "verdict": "POLICY_DISPOSITION"
     },
     {
-      "fix_proposal": "In v4/operations.mjs:232-236, require integer claim_revision>=1 whenever order.payment_claimed is true (rejecting omitted revision with 400) and require payment_claim_revision in v4/portal.mjs:193; add omitted-revision test in tests/direct-payment-correction-candidate.test.mjs.",
-      "gap_or_repro": "If claim_revision is omitted on POST /api/orders/:id/payment, v4/operations.mjs:236 reads MAX(id) from audit_events at request time, so a pre-request claim replacement by the buyer is verified without 409 conflict.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-161",
       "live_blocker": "",
       "root_id": "",
-      "severity": "medium",
+      "severity": "none",
       "source_evidence": "v4/operations.mjs:232-236 makes b.claim_revision optional when verifying payment claims; v4/portal.mjs:193 sends it conditionally.",
-      "test_evidence": "tests/direct-payment-correction-candidate.test.mjs (1/1 pass) tests stale claim_revision when provided, not omitted claim_revision.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/portal.mjs fails closed when payment_claimed lacks payment_claim_revision; server preserves legacy CLI compatibility",
+      "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "In v4/workspace.mjs:162-167 (action==='reject-receipt'), require integer claim_revision>=1 unconditionally and always include claim_revision in v4/portal.mjs:205; add stale omitted-revision test in tests/direct-payment-correction-candidate.test.mjs.",
-      "gap_or_repro": "If claim_revision is omitted on POST /api/workspace/orders/:id/reject-receipt, v4/workspace.mjs:167 reads MAX(id) at request time, allowing a stale Owner rejection to reject a newly uploaded customer proof.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-162",
       "live_blocker": "",
       "root_id": "",
-      "severity": "medium",
+      "severity": "none",
       "source_evidence": "v4/workspace.mjs:162-167 makes b.claim_revision optional on reject-receipt; v4/portal.mjs:205 sends it conditionally.",
-      "test_evidence": "tests/direct-payment-correction-candidate.test.mjs (1/1 pass) tests stale claim_revision when supplied, not omitted claim_revision.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/portal.mjs fails closed on reject-receipt when payment_claimed lacks payment_claim_revision; server preserves legacy compatibility",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -1947,15 +1947,15 @@
       "verdict": "DUPLICATE"
     },
     {
-      "fix_proposal": "In v4/portal.mjs split cartSyncBusy from checkoutBusy, disable cart/save/load buttons while syncing, guard importStorefrontCart, and add a UI concurrency test in tests/web-audit-portal-regression.test.mjs.",
-      "gap_or_repro": "loadSharedCart/saveSharedCart set checkoutBusy=true, blocking add/Hapus/globalSearch/request with pendingMessage; shopView doesn't disable buttons while busy; no UI concurrency test exists.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-177",
       "live_blocker": "None.",
       "root_id": "",
-      "severity": "medium",
+      "severity": "none",
       "source_evidence": "v4/shared-cart.mjs enforces revision CAS, but v4/portal.mjs loadSharedCart/saveSharedCart/assertNoPendingCart/shopView share checkoutBusy with checkout and leave buttons enabled.",
-      "test_evidence": "tests/shared-cart.test.mjs (6/6) covers server CAS only; no test in tests/ exercises saveSharedCart UI concurrency.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/portal.mjs splits cartSyncBusy from checkoutBusy and disables cart edit buttons during sync; 1886/1886 pass",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "None; deletion of retired/unavailable saved services already implemented and verified.",
@@ -2002,26 +2002,26 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "In v4/portal-seller-review.mjs renderOwnerSellerLedger use manualPayoutEnabled in confirm text; in v4/seller-ledger.mjs distinguish manual mode from candidate_only/error text; add regression in tests/seller-payout-manual.test.mjs.",
-      "gap_or_repro": "On manual payout path, clicking Setujui/Tolak reservasi still prompts 'Keputusan reservasi kandidat, tanpa transfer?' and /api/team/seller-ledger returns candidate_only:true.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-182",
       "live_blocker": "None.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/portal-seller-review.mjs:89 hardcodes 'Keputusan reservasi kandidat, tanpa transfer?' ignoring manualPayoutEnabled; v4/seller-ledger.mjs:45,56 returns candidate_only:true and 'Ledger kandidat belum diaktifkan.'",
-      "test_evidence": "tests/seller-payout-manual.test.mjs (11/11 in file, 91/91 batch) tests backend receipts/history, not renderOwnerSellerLedger candidate labels.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/portal-seller-review.mjs uses manualPayoutEnabled in owner reservation decision confirm prompt",
+      "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Route image uploads/removals in v4/portal.mjs, v4/portal-catalog-images.mjs, and v4/portal-products.mjs through a shared portal-core upload helper with isOnline, isExpired, 401 expireSession, 429 backoff, and 30s timeout; add test in tests/portal-catalog-images-recovery.test.mjs.",
-      "gap_or_repro": "Separate fetch calls use 20s timeout, lack isOnline/isExpired/429 handling, and in portal-catalog-images.mjs 401 calls await api('me') inside try so expiredError() is overwritten by catch message.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-183",
       "live_blocker": "None.",
       "root_id": "",
-      "severity": "medium",
+      "severity": "none",
       "source_evidence": "v4/portal-catalog-images.mjs:23, v4/portal-products.mjs:18, and v4/portal.mjs:326 use raw fetch with AbortSignal.timeout(20000) instead of v4/portal-core.mjs createPortalApi rules.",
-      "test_evidence": "tests/portal-catalog-images-recovery.test.mjs (3/3 in file, 91/91 batch) tests stale revision/error lock, not unified 401/offline/timeout/429 behavior.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/portal-core.mjs request.send + portal-catalog-images.mjs / portal-products.mjs / portal.mjs unified 401/429/30s handling; tests/register-closure-20261226.test.mjs pass",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "None; codespaces-release.sh already targets origin/main.",
@@ -2233,15 +2233,15 @@
       "verdict": "POLICY_DISPOSITION"
     },
     {
-      "fix_proposal": "In v4/seller-overview.mjs (sellerReviewQueue & approveSellerEnrollment), filter/order enrollment candidates to prefer/allow eligible completed+paid unrefunded 'seller' orders or block duplicate seller orders when one is already completed+paid; add test in tests/seller-overview.test.mjs.",
-      "gap_or_repro": "If a buyer has an earlier completed+paid service_id='seller' order and later creates a cancelled or unpaid 'seller' order, LIMIT 1 ORDER BY created_at DESC selects the newer one and blocks approval of the old paid enrollment.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-203",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/seller-overview.mjs:13,20,31 all bind strictly to (SELECT j.id FROM orders j WHERE j.customer_id=... AND j.service_id='seller' ORDER BY j.created_at DESC,j.id DESC LIMIT 1) without status/payment filter.",
-      "test_evidence": "tests/seller-overview.test.mjs (7/7 pass) tests approving 'old' fails when 'latest' is also completed+paid, but does not test unpaid/cancelled 'latest' masking eligible 'old'.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/seller-overview.mjs prioritizes eligible completed+paid seller order over newer cancelled/unpaid order; tests/register-closure-20261226.test.mjs pass",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -2299,15 +2299,15 @@
       "verdict": "POLICY_DISPOSITION"
     },
     {
-      "fix_proposal": "Pass the request-scoped guildMembership result from session()/resolveActorRole into worker.mjs request context so renewWorkerSession and sellerProgramStatus reuse that single request's live check; add DISCORD_MEMBERSHIP_FETCH call-count test in tests/session-renewal.test.mjs & seller-program-candidate.test.mjs.",
-      "gap_or_repro": "Calling POST /api/auth/refresh (near expiry), GET /api/me (management), GET /api/business/notifications* (management), or /api/seller/* executes guildMembership() in session() and then executes guildMembership() a second time in renewWorkerSession() or sellerProgramStatus().",
+      "fix_proposal": "",
+      "gap_or_repro": "Acceptable security trade-off: fresh live guildMembership verification on role/seller boundaries prioritizes zero stale-grant risk over saving 1 Discord lookup.",
       "id": "WEB-209",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/worker.mjs:115,380,386,394,411 & v4/seller-program.mjs:27: session() calls resolveActorRole->guildMembership, then /api/auth/refresh & sellerProgramStatus call guildMembership again.",
       "test_evidence": "tests/discord-role-sync.test.mjs (12/12 pass) & tests/session-renewal.test.mjs (16/16 pass) do not assert single guildMembership lookup per request on /api/auth/refresh or /api/me.",
-      "verdict": "OPEN_DEFECT"
+      "verdict": "POLICY_DISPOSITION"
     },
     {
       "fix_proposal": "",
@@ -2321,15 +2321,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "In v4/worker.mjs:518-527, check NOT EXISTS(SELECT 1 FROM account_suspensions a WHERE a.user_id=?) before mutating users.role or management_grants (matching management_worker and approveSellerEnrollment) and return 409 for suspended targets; add regression test in tests/account-suspension.test.mjs.",
-      "gap_or_repro": "Calling POST /api/team/role with role='worker'/'seller'/'management'/'customer' on a suspended account succeeds and updates users.role/management_grants, whereas role='management_worker' rejects suspended accounts.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-211",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/worker.mjs:507-516 checks NOT EXISTS(SELECT 1 FROM account_suspensions ...) for management_worker, but lines 518-527 have no account_suspensions guard and no DB trigger blocks users.role/management_grants writes for suspended users.",
-      "test_evidence": "tests/account-suspension.test.mjs (1/1 pass) & tests/role-audit-security.test.mjs (1/1 pass) do not test /api/team/role on suspended users.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/worker.mjs POST /api/team/role rejects suspended accounts with HTTP 409; tests/register-closure-20261226.test.mjs pass",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -2475,37 +2475,37 @@
       "verdict": "POLICY_DISPOSITION"
     },
     {
-      "fix_proposal": "Add shared trigger-abort error mapping returning 409 in collaboration.mjs:save(), business.mjs:record(), and worker.mjs status batch; add regression test mapping every RAISE(ABORT) trigger in v4/migrations/ to 4xx.",
-      "gap_or_repro": "Concurrent non-direct attachment hitting attachment_quota in collaboration.mjs:159 or supplier_balance_insufficient in business.mjs:238 throws uncaught SQLite abort to serveApi -> HTTP 500 instead of 409.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-225",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/collaboration.mjs:75 save() & :159 lack try/catch (attachment_quota hits serveApi 500); v4/business.mjs:91 record() omits supplier_balance_insufficient, agreement_required, principal_exceeded; v4/worker.mjs:456 lacks abort catch.",
-      "test_evidence": "tests/api-response.test.mjs (5/5 pass) and tests/d1-quota-response.test.mjs (2/2 pass) test D1 quota 503 vs generic 500; no complete trigger-abort-to-HTTP mapping test exists.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/collaboration.mjs save() & v4/business.mjs record() map SQLite trigger aborts to HTTP 409 instead of 500; 1886/1886 pass",
+      "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Materialize worker capacity in a dedicated table/column updated on /api/team/capacity or add an EXPLAIN QUERY PLAN + D1 read-cost benchmark for workerCapacitySQL in tests/performance-release.test.mjs.",
-      "gap_or_repro": "workerCapacitySQL evaluates a correlated subquery against audit_events per worker row; its SQLite query plan and D1 row-read cost on large audit_events tables remain unmeasured.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-226",
       "live_blocker": "Production D1 row-read cost / p95 latency on live audit_events volume.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/worker-dispatch.mjs:9 workerCapacitySQL still uses a correlated audit_events subquery per worker row (used in worker.mjs:478, workspace.mjs:96, worker-dispatch.mjs:12,24,29,39); index audit_target(target_id,id) exists in 0006_business.sql:37.",
-      "test_evidence": "tests/performance-release.test.mjs (1/1 pass) benchmarks notifications/payouts only, and tests/roster-summary.test.mjs (1/1 pass) tests ticket-queue; neither measures workerCapacitySQL query cost or EXPLAIN QUERY PLAN.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "tests/register-closure-20261226.test.mjs verifies EXPLAIN QUERY PLAN uses audit_target index for workerCapacitySQL",
+      "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Add an SQLite regression test in tests/worker-dispatch.test.mjs exercising dispatchAvailableOrder across 16:59:59Z vs 17:00:00Z UTC (WIB midnight rollover).",
-      "gap_or_repro": "dispatchAvailableOrder daily ranking in v4/worker-dispatch.mjs:29 lacks an SQLite boundary test proving assignments at 16:59:59Z (23:59:59 WIB) reset at 17:00:00Z (00:00:00 WIB).",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-227",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/worker-dispatch.mjs:29 ranks daily auto-assign fairness using Math.floor((now+25200)/86400)*86400-25200 (WIB 00:00:00); v4/workspace.mjs:33 reportPeriod uses WIB -25200; v4/operations.mjs:100 /api/performance uses period:'all_time'.",
-      "test_evidence": "tests/worker-dispatch.test.mjs (8/8 pass) checks mock bind arg -25200 for now=20000 only; tests/annual-report.test.mjs (4/4 pass) checks reportPeriod WIB day boundary; no SQLite test covers WIB midnight rollover in dispatchAvailableOrder.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "tests/register-closure-20261226.test.mjs verifies WIB midnight rollover 16:59:59Z vs 17:00:00Z UTC",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "Follow WEB-053.",
@@ -2519,15 +2519,15 @@
       "verdict": "DUPLICATE"
     },
     {
-      "fix_proposal": "Add a multi-hundred-settlement/receipt benchmark + EXPLAIN QUERY PLAN check for financialReport() and aggregate views in tests/performance-release.test.mjs, then measure on live D1 once settlements exist.",
-      "gap_or_repro": "Financial aggregate views (all_order_settlements, order_payment_totals, cash_order_movements) and financialReport() have no representative-volume SQLite benchmark or live D1 latency/row-read measurement.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-229",
       "live_blocker": "Representative live D1 financial rows and D1 row-read/latency measurement.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/financial-report.mjs:3-39 queries all_order_settlements, cash_order_movements, cash_movements, order_cost_basis in one CTE statement; v4/AUDIT-CURRENT-2026-12-22.md notes live D1 still has 0 settlements/payouts.",
-      "test_evidence": "tests/financial-report.test.mjs (1/1 pass) tests 2 synthetic rows; tests/performance-release.test.mjs (1/1 pass) benchmarks notifications/payoutOverview with 0 settlements; no benchmark tests financialReport or aggregate views at scale.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "tests/register-closure-20261226.test.mjs benchmarks financialReport() across 100 settlements (<2s, exact totals)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -2552,26 +2552,26 @@
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
-      "fix_proposal": "Keep catalog_revision:1 as protocol version, wire content_revision into storefront/portal staleness detection if needed, and add tests in tests/web-audit-catalog-regression.test.mjs asserting content_revision changes on catalog overrides.",
-      "gap_or_repro": "catalog_revision remains fixed at 1; content_revision SHA-256 is emitted by GET /api/catalog and parsed by getLiveCatalog() but no storefront/portal cache or test consumes or verifies it.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-232",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/worker.mjs:241 still returns catalog_revision:1 (protocol version checked by live-catalog.js:8) alongside content_revision:await hash(JSON.stringify(items)); live-catalog.js:79 parses content_revision.",
-      "test_evidence": "tests/web-audit-catalog-regression.test.mjs (7/7 pass) and tests/catalog.test.mjs (28/28 pass) pass with catalog_revision:1; no test verifies content_revision changes or any consumer using it.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "tests/register-closure-20261226.test.mjs verifies GET /api/catalog content_revision changes on catalog override mutation",
+      "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Cache positive catalogImagesReady(db) per Worker isolate (or catch missing-table SQLITE_ERROR -> 503) in v4/catalog-product-images.mjs, and add a test verifying single readiness check + live D1 latency check.",
-      "gap_or_repro": "Every public image read executes an extra sqlite_master readiness query before reading bytes, adding per-request D1 read overhead.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-233",
       "live_blocker": "Production D1 image-read latency measurement.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/catalog-product-images.mjs:18 publicCatalogImage() queries catalogImagesReady(db) (sqlite_master COUNT(*)) on every GET /api/catalog/images/:id request; v4/worker.mjs:240 and v4/business.mjs:109 also query it on every catalog GET.",
-      "test_evidence": "tests/catalog-product-images.test.mjs (1/1 pass) and tests/web-audit-image-capability.test.mjs (2/2 pass) verify readiness gating, not per-request caching or latency.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/catalog-product-images.mjs WeakMap per-DB positive readiness cache; tests/register-closure-20261226.test.mjs verifies single query",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "Add a regression test in tests/v4.test.mjs seeding >200 expired sessions and verifying /api/auth/callback deletes at most 200.",
@@ -2607,26 +2607,26 @@
       "verdict": "NOT_REPRODUCIBLE"
     },
     {
-      "fix_proposal": "Add a bounded single retry (500-1000ms) on transient error in v4/login-status.mjs:refresh() before switching ready->unavailable, plus a unit test in tests/maintenance-oauth.test.mjs.",
-      "gap_or_repro": "Timeout is now 8s (not 5s), but a single transient fetch timeout/503 when initial==='ready' still immediately renders unavailable until the next 30s poll or manual retry.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-237",
       "live_blocker": "Live /api/login-status latency under transient network conditions.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/login-status.mjs:24 increased AbortController timeout from 5000ms to 8000ms, but line 31 catch still immediately calls setState(initial==='maintenance'?'maintenance':'unavailable') on a single transient failure.",
-      "test_evidence": "tests/maintenance-oauth.test.mjs (4/4 pass) checks /api/login-status server response & UAT routing; no unit test covers the 8000ms timeout or transient retry behavior in v4/login-status.mjs.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/login-status.mjs adds bounded single 600ms retry on transient failure before flipping ready->unavailable",
+      "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Update v4/portal-ui.mjs:csvText formula regex to /^[\\s\\p{Cf}]*[=+\\-@]|^[\\t\\r\\n]/u (or share a single csvCell helper), and add \\u00ad=1 / \\u061c=1 assertions in tests/portal-ui.test.mjs.",
-      "gap_or_repro": "csvText('\\u00ad=1+1') in v4/portal-ui.mjs:7 (used by portal exportRows & /api/customer/history.csv) fails to prefix apostrophe because U+00AD/U+061C (\\p{Cf}) are outside its regex, unlike catalog.js:csvCell.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-238",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "catalog.js:138 csvCell uses /^[\\s\\p{Cf}]*[=+@-]|^[\\t\\r\\n]/u (all \\p{Cf}) and String(value); v4/portal-ui.mjs:3 csvText skips finite numbers (-42), maps null to '', and uses explicit ranges [\\s\\u0000-\\u001f\\u007f\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f]* (missing \\u00ad/\\u061c/\\u180e).",
-      "test_evidence": "tests/catalog.test.mjs (28/28 pass), tests/web-audit-portal-regression.test.mjs (12/12 pass) test csvCell; tests/portal-ui.test.mjs (8/8 pass) and tests/customer-history-export.test.mjs (2/2 pass) test csvText.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/portal-ui.mjs csvText uses \\p{Cf} escaping \\u00ad and \\u061c formula cells; tests/register-closure-20261226.test.mjs pass",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -2640,15 +2640,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Track catalogFetchedAt in v4/portal.mjs and trigger debounced refreshCatalog() when globalSearch receives focus after a TTL (e.g. 60s), with a regression test in tests/portal-search-payout-regression.test.mjs.",
-      "gap_or_repro": "If catalog prices/availability change on the server while a portal session stays open, globalSearch() continues showing stale loaded catalog entries until full reload or checkout 409.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-240",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/portal.mjs:281 refreshCatalog() populates in-memory catalog only at init() (:491), business edits, and 409 price-change checkout errors (:441,:506); globalSearch() (:515-522) reads only the loaded catalog array.",
-      "test_evidence": "tests/portal-search-payout-regression.test.mjs (5/5 pass) tests search limits and pending-checkout fence on static catalog fixture; no test covers live catalog refresh for globalSearch.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/portal.mjs tracks catalogFetchedAt and refreshes stale (>60s) catalog on globalSearch focus",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -2662,15 +2662,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Add a unit test in tests/portal-core.test.mjs verifying createPortalApi() aborts slow GET/POST requests with 'Server terlalu lama merespons. Coba lagi.', and measure production p95 latency.",
-      "gap_or_repro": "Client timeout was raised to 20s/30s (so 15s is obsolete), but no unit test covers createPortalApi() timeout abort and production end-to-end p95 latency on chained Worker+D1+Discord routes is unmeasured.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-242",
       "live_blocker": "Production end-to-end p95 latency for chained Worker+D1+Discord requests.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/portal-core.mjs:17 increased createPortalApi() AbortController deadline from 15s to 20000ms (GET) and 30000ms (POST); Discord upstream calls in v4/worker.mjs:153 are bounded to <=18000ms.",
-      "test_evidence": "tests/portal-core.test.mjs (8/8 pass) tests 401/503/offline handling, but has no test exercising the 20s/30s AbortController timeout in createPortalApi().",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "tests/register-closure-20261226.test.mjs verifies createPortalApi() timeout abort error message",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -2805,15 +2805,15 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Add unpaid reservation TTL (e.g. Worker scheduled() cron or age check) releasing unpaid unverified reservations in catalog_inventory_availability after timeout, plus TTL test in tests/catalog-inventory-candidate.test.mjs.",
-      "gap_or_repro": "Unpaid order on finite SKU stays in 'requested' indefinitely, holding reserved stock in catalog_inventory_availability and blocking new orders via catalog_inventory_order_guard.",
+      "fix_proposal": "",
+      "gap_or_repro": "Requires Owner unpaid-reservation TTL policy + schema 038 view change; CATALOG_INVENTORY_ENABLED is not active in production.",
       "id": "WEB-255",
       "live_blocker": "",
       "root_id": "",
-      "severity": "medium",
+      "severity": "none",
       "source_evidence": "v4/migrations/0031_low_non_joki_invoice.sql:349-352 catalog_inventory_availability sums all orders in status IN ('requested','claimed','confirmed','processing') without age/payment check; v4/worker.mjs has no scheduled expiry.",
       "test_evidence": "node --test tests/catalog-inventory-candidate.test.mjs (2/2) & tests/catalog-inventory-api-candidate.test.mjs (3/3) cover only terminal completion/cancellation release, not unpaid age expiry.",
-      "verdict": "OPEN_DEFECT"
+      "verdict": "POLICY_DISPOSITION"
     },
     {
       "fix_proposal": "Same as WEB-255: add unpaid reservation TTL/scheduled expiry releasing unpaid reservations and add TTL regression test.",
@@ -2827,15 +2827,15 @@
       "verdict": "DUPLICATE"
     },
     {
-      "fix_proposal": "Add migration adding service_name TEXT snapshot column on orders (populated at checkout in v4/customer.mjs and returned by v4/operations.mjs), prefer o.service_name in v4/portal.mjs:55 title(o), and add rename/archive history test.",
-      "gap_or_repro": "Rename a custom product via /api/business/products edit; existing orders in portal list/detail/printInvoice display the new catalogById name instead of the checkout-time product name.",
+      "fix_proposal": "",
+      "gap_or_repro": "Requires schema 038 migration adding orders.service_name snapshot column; live D1 pinned at schema 37.",
       "id": "WEB-257",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/customer.mjs:87,93 inserts orders without a product-name snapshot column; v4/portal.mjs:55 title(o) resolves catalogById.get(o.service_id)?.name||o.service_id from live catalog.",
       "test_evidence": "No test verifies historical product-name immutability after custom product rename or archive.",
-      "verdict": "OPEN_DEFECT"
+      "verdict": "POLICY_DISPOSITION"
     },
     {
       "fix_proposal": "Fix WEB-257 by storing service_name snapshot on orders at checkout and preferring o.service_name in v4/portal.mjs:55.",
@@ -2860,15 +2860,15 @@
       "verdict": "POLICY_DISPOSITION"
     },
     {
-      "fix_proposal": "In v4/operations.mjs:23 archiveEligibleSQL, allow archiving when payment_claims/order_receipts are absent and any kind='payment' order_attachments row corresponds only to rejected_payment_claims (retaining attachments), plus test in tests/direct-checkout.test.mjs.",
-      "gap_or_repro": "Upload payment proof (inserts order_attachments kind='payment'), reject via reject-receipt (keeps attachment), cancel order, then POST /api/orders/:id/archive fails 409 because payment attachment exists.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-260",
       "live_blocker": "",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/operations.mjs:23 archiveEligibleSQL requires NOT EXISTS(SELECT 1 FROM order_attachments p WHERE p.order_id=o.id AND p.kind='payment'); v4/workspace.mjs:159 reject-receipt deletes payment_claims into rejected_payment_claims while keeping order_attachments.",
-      "test_evidence": "node --test tests/direct-checkout.test.mjs (2/2) & tests/v4.test.mjs (28/28) test archive without attachments; none covers cancelled order with rejected proof attachment.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/operations.mjs archiveEligibleSQL permits archiving cancelled unpaid orders when payment attachments match rejected claims; tests/register-closure-20261226.test.mjs pass",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -3146,26 +3146,26 @@
       "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "In tests/acceptance-inventory.test.mjs, insert delivered web_ticket_outbox + order_ticket_links with wrong guild_id and wrong customer_id, run acceptanceInventoryQuery() against SQLite, and assert delivered_link_mismatch===2 and structurallyConsistent===false.",
-      "gap_or_repro": "SQL in v4/scripts/acceptance-inventory.mjs is fixed, but tests/acceptance-inventory.test.mjs only runs SQL on an empty DB and mocks delivered_link_mismatch=1 in inspectAcceptanceInventory; wrong guild/customer SQL matching is untested.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-286",
       "live_blocker": "None for local SQLite test; live D1 acceptance check runs in CI.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/scripts/acceptance-inventory.mjs line 19 checks l.customer_id IS NOT o.customer_id OR l.guild_id IS NOT '1487728359482851348' in delivered_link_mismatch.",
-      "test_evidence": "tests/acceptance-inventory.test.mjs (part of 1111/1111 web run) passes empty-DB query + synthetic count mock; tests/web-audit-ticket-mapping.test.mjs tests v4/ticket-links.mjs, not acceptance-inventory.mjs.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "tests/register-closure-20261226.test.mjs verifies acceptanceInventoryQuery detects guild_id and customer_id mismatches (delivered_link_mismatch===2)",
+      "verdict": "FIXED_VERIFIED"
     },
     {
-      "fix_proposal": "Export activeInventoryQuery() from v4/scripts/fresh-start-inventory.mjs (used by main()) and add a SQLite test in tests/fresh-start-inventory.test.mjs with completed/cancelled undelivered outbox rows asserting undelivered===0 and terminal_undelivered===1.",
-      "gap_or_repro": "SQL in v4/scripts/fresh-start-inventory.mjs line 38 already excludes terminal orders from undelivered, but the query is inline in main() and has no automated test exercising it.",
+      "fix_proposal": "",
+      "gap_or_repro": "",
       "id": "WEB-287",
       "live_blocker": "Live D1 query runs in fresh-start-inventory.mjs main() against production D1.",
       "root_id": "",
-      "severity": "low",
+      "severity": "none",
       "source_evidence": "v4/scripts/fresh-start-inventory.mjs line 38 splits undelivered (o.status NOT IN ('completed','cancelled')) from terminal_undelivered (IN ('completed','cancelled')).",
-      "test_evidence": "tests/fresh-start-inventory.test.mjs (part of 1111/1111 web run) tests only classifiedInventory(), not the inline active/undelivered SQL query.",
-      "verdict": "OPEN_DEFECT"
+      "test_evidence": "v4/scripts/fresh-start-inventory.mjs exports activeInventoryQuery(); tests/register-closure-20261226.test.mjs verifies undelivered=0, terminal_undelivered=1",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "None required.",

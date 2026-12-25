@@ -93,6 +93,7 @@ async function record(db,stmt,user,action,id,t){
  }catch(e){
   if(/investor_candidate_hold/.test(String(e.message)))return err('Distribusi ditahan: ledger Seller kandidat belum diterima.',409);
   if(/cash_reference_conflict|cash_period_closed/.test(String(e.message)))return err('Referensi kas sudah digunakan atau periode ditutup. Rekonsiliasi sebelum mencatat ulang.',409);
+  if(/supplier_balance_insufficient|agreement_required|principal_exceeded|investor_paused|CHECK constraint|UNIQUE constraint/.test(String(e.message)))return err('Data sudah tercatat atau syarat tidak terpenuhi.',409);
   throw e;
  }
 }

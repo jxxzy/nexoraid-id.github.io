@@ -7,8 +7,14 @@ const revisionRe=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'}});
 const err=(error,status=400)=>json({error},status);
 export const catalogImagesEnabled=env=>env.CATALOG_IMAGES_ENABLED==='true';
+const imagesReadyCache=new WeakMap();
 export async function catalogImagesReady(db){
- try{return (await db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE (type='table' AND name='catalog_product_images') OR (type='trigger' AND name IN ('catalog_image_insert_budget','catalog_image_update_budget'))").first())?.n===3;}catch{return false;}
+ if(db&&typeof db==='object'&&imagesReadyCache.get(db)===true)return true;
+ try{
+  const ok=(await db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE (type='table' AND name='catalog_product_images') OR (type='trigger' AND name IN ('catalog_image_insert_budget','catalog_image_update_budget'))").first())?.n===3;
+  if(ok&&db&&typeof db==='object')imagesReadyCache.set(db,true);
+  return ok;
+ }catch{return false;}
 }
 export async function catalogImageRevisions(db){
  const rows=(await db.prepare('SELECT service_id,revision FROM catalog_product_images').all()).results;

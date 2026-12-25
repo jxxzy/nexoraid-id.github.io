@@ -14,9 +14,10 @@ export async function renderProducts({host,api,fields,node,button,hn,pn,money,re
    card.append(pn('Gambar arsip masih memakai kuota. Tidak ditampilkan ke pelanggan.'));
    button(card,'Hapus gambar arsip',async()=>{
     if(!confirm('Hapus gambar produk arsip? Riwayat pesanan dan harga tetap utuh.'))return;
-    const r=await fetch('/api/business/catalog-images/'+p.service_id+'/remove',{method:'POST',credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(20000),headers:{'x-catalog-image-approved':'yes','x-catalog-image-revision':p.image_revision}});
-    if(r.status===401){await api('me');throw Error('Sesi berakhir.');}
-    const d=await r.json().catch(()=>null);if(!r.ok||d?.ok!==true)throw Error(d?.error||'Penghapusan belum terverifikasi. Muat ulang sebelum mencoba kembali.');
+    const reqPath='business/catalog-images/'+p.service_id+'/remove';
+    const reqOpts={method:'POST',credentials:'same-origin',headers:{'x-catalog-image-approved':'yes','x-catalog-image-revision':p.image_revision}};
+    const d=typeof api?.send==='function'?await api.send(reqPath,reqOpts):await (async()=>{const r=await fetch('/api/'+reqPath,{...reqOpts,cache:'no-store',signal:AbortSignal.timeout(30000)});if(r.status===401){try{await api('me');}catch{}throw Error('Sesi berakhir.');}const j=await r.json().catch(()=>null);if(!r.ok)throw Error(j?.error||'Penghapusan belum terverifikasi. Muat ulang sebelum mencoba kembali.');return j;})();
+    if(d?.ok!==true)throw Error(d?.error||'Penghapusan belum terverifikasi. Muat ulang sebelum mencoba kembali.');
     if(card.isConnected)await page(cursor);
    });
   }

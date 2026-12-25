@@ -4,7 +4,7 @@ export function csvText(rows){
  const clean=v=>{
   const s=String(v??'');
   const unsafe=typeof v!=='number'||!Number.isFinite(v);
-  const formula=unsafe&&(/^[\s\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f]*[=+\-@]/u.test(s)||/^[\t\r\n]/.test(s));
+  const formula=unsafe&&(/^[\s\u0000-\u001f\u007f\p{Cf}]*[=+\-@]/u.test(s)||/^[\t\r\n]/.test(s));
   return '"'+(formula?"'"+s:s).replaceAll('"','""')+'"';
  };
  return '\uFEFF'+rows.map(r=>r.map(clean).join(',')).join('\r\n');

@@ -531,6 +531,8 @@ async function handle(r,env){
    const actual=await env.DB.prepare("SELECT 1 AS ok FROM users u JOIN management_grants g ON g.user_id=u.id WHERE u.id=? AND u.role='worker' AND NOT EXISTS(SELECT 1 FROM account_suspensions a WHERE a.user_id=u.id)").bind(b.user_id).first();return actual?json({ok:true}):err('Akun tidak memenuhi syarat; role Seller atau akun ditangguhkan tidak diubah.',409);
   }
   if(b.role!=='worker'&&await env.DB.prepare("SELECT id FROM orders WHERE assigned_to=? AND status IN ('claimed','confirmed','processing') LIMIT 1").bind(b.user_id).first())return err('Selesaikan atau alihkan pekerjaan aktif sebelum mencabut role penjoki.',409);
+  // WEB-211: refuse role changes on suspended targets (matching management_worker & approveSellerEnrollment).
+  if(await env.DB.prepare('SELECT 1 AS suspended FROM account_suspensions WHERE user_id=?').bind(b.user_id).first())return err('Akun sedang ditangguhkan; aktifkan kembali sebelum mengubah peran.',409);
   const t=now(),beforeEff=teamRoleSql.replace(' AS role',''),nextBase=b.role==='management'?'customer':b.role;
   const grant=b.role==='management'?env.DB.prepare('INSERT INTO management_grants(user_id,granted_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET granted_at=excluded.granted_at').bind(b.user_id,t):env.DB.prepare('DELETE FROM management_grants WHERE user_id=?').bind(b.user_id);
   const batch=[

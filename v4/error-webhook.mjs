@@ -1,8 +1,10 @@
 // Optional, best-effort Discord alerts. Never forward raw log or request data.
 const methods=new Set(['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS']);
 const operations=new Set(['order_detail','order_payment','order_status','order_ticket','order_assign','order_quote','order_evidence','order_cancel','order_archive','order_handoff','order_finance','order_cost_basis','order_seller_fee','workspace_refund','workspace_receipt_refund','workspace_completed_refund','workspace_reject_receipt','workspace_support','workspace_review','workspace_timeline','workspace_receipt','attachment_payment','attachment_work','collaboration_read','collaboration_message','collaboration_plan','customer_checkout','customer_cart','customer_saved','catalog_read','catalog_image','health','oauth_login','oauth_callback','oauth_token_transport','oauth_identity_transport','oauth_identity_error','oauth_membership_unavailable','oauth_rate_limited','oauth_invalid_client','oauth_provider_error','oauth_invalid_redirect_uri','oauth_discord_unavailable']);
-function createReporter({fetcher=(...args)=>fetch(...args),clock=()=>Date.now()}={}){
+function createReporter({fetcher=(...args)=>fetch(...args),clock=()=>Date.now(),dedupStore}={}){
  const seen=new Map(),inFlight=new Set(); let windowStart=0,count=0,blockedUntil=0;
+ const isSeen=(k,n)=>dedupStore?dedupStore.has(k,n):(seen.has(k)&&n-seen.get(k)<60000);
+ const markSeen=(k,n)=>{if(dedupStore){dedupStore.set(k,n);return;}if(seen.size>=128)seen.delete(seen.keys().next().value);seen.set(k,n);};
  const allowed=new Set(['website','api','oauth','checkout','payments','dashboard','tickets','finance','sync','database','security','catalog','bot','discord','music','ai','startup','shutdown','assignment','interaction','frontend_js','frontend_promise','frontend_script','general']);
  return async function report(url,{source,level='ERROR',category='general',status,method,requestId,operation}={}){
   if(typeof url!=='string'||!/^https:\/\/discord\.com\/api\/(?:v\d+\/)?webhooks\/\d{17,20}\/[A-Za-z0-9_-]+$/.test(url))return false;
@@ -13,7 +15,7 @@ function createReporter({fetcher=(...args)=>fetch(...args),clock=()=>Date.now()}
   const safeStatus=Number.isInteger(status)&&status>=500&&status<=599?status:0;
  const safeMethod=methods.has(method)?method:'',safeOperation=operations.has(operation)?operation:'';
  const key=[source,level,category,safeStatus,safeMethod,safeOperation].join(':');
-  if(count>=8||inFlight.has(key)||(seen.has(key)&&now-seen.get(key)<60000))return false;
+  if(count>=8||inFlight.has(key)||isSeen(key,now))return false;
   inFlight.add(key);count++;
   const fields=[{name:'Source',value:source,inline:true},{name:'Category',value:category,inline:true},{name:'Severity',value:level,inline:true}];
   if(Number.isInteger(status)&&status>=500&&status<=599)fields.push({name:'HTTP',value:String(status),inline:true});
@@ -23,7 +25,7 @@ function createReporter({fetcher=(...args)=>fetch(...args),clock=()=>Date.now()}
   try{
    const response=await fetcher(url,{method:'POST',redirect:'error',headers:{'content-type':'application/json'},signal:AbortSignal.timeout(2500),body:JSON.stringify({username:'NEXORAID '+source+' Monitor',allowed_mentions:{parse:[]},embeds:[{title:'NEXORAID '+source+' | '+level,color:level==='WARN'?0xf59e0b:0xdc2626,fields,timestamp:new Date(now).toISOString(),footer:{text:'See private runtime logs for details'}}]})});
    if(response.status===429){const delay=Number(response.headers?.get('retry-after'));blockedUntil=Math.max(blockedUntil,clock()+Math.max(60000,Number.isFinite(delay)?delay*1000:0));}
-   if(response.ok===true){if(seen.size>=128)seen.delete(seen.keys().next().value);seen.set(key,clock());return true;}return false;
+   if(response.ok===true){markSeen(key,clock());return true;}return false;
   }catch{return false;}finally{inFlight.delete(key);}
  };
 }

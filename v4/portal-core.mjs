@@ -11,14 +11,12 @@ if(loaders[name])await loaders[name]();return true;
 }
 export function createPortalApi({isExpired,expiredError,hasUser,expireSession,isOnline,fetcher=fetch,clock=Date.now}){
 let backgroundUntil=0;
-const request=async (path,data)=>{
+const run=async (path,opts,ms)=>{
 if(isExpired())throw expiredError();
 if(!isOnline())throw Error('Tidak ada koneksi internet. Coba lagi setelah terhubung.');
-const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),data===undefined?20000:30000);
-const options={cache:'no-store',signal:controller.signal};
-if(data!==undefined)Object.assign(options,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
 try{
-const r=await fetcher('/api/'+path,options);
+const r=await fetcher('/api/'+path,{cache:'no-store',...opts,signal:controller.signal});
 if(r.status===401&&hasUser()){expireSession();throw expiredError();}
 const j=await r.json().catch(error=>{if(controller.signal.aborted)throw error;return null;});
 if(isExpired())throw expiredError();
@@ -34,6 +32,8 @@ return j;
 }catch(error){if(controller.signal.aborted)throw Error('Server terlalu lama merespons. Coba lagi.');throw error;}
 finally{clearTimeout(timer);}
 };
+const request=(path,data)=>run(path,data===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)},data===undefined?20000:30000);
+request.send=(path,opts={})=>run(path,opts,30000);
 // Only periodic refresh is paused; explicit user requests and server-side authorization remain unchanged.
 request.backgroundAllowed=()=>clock()>=backgroundUntil;
 return request;

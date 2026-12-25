@@ -87,8 +87,10 @@ export async function boundedImage(r){
  try{while(true){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>524288){await reader.cancel();return null;}chunks.push(value);}const bytes=new Uint8Array(size);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.length;}return imageMime(bytes)===mime&&(mime!=='image/png'||await validPngData(bytes))?{bytes,mime}:null;}catch{return null;}finally{reader.releaseLock();}
 }
 async function save(db,stmt,user,action,target,t){
- const [result]=await db.batch([stmt,db.prepare('INSERT INTO audit_events(actor_id,action,target_id,created_at) SELECT ?,?,?,? WHERE changes()=1').bind(user.id,action,target,t)]);
- return result.meta.changes?json({ok:true}):err('Syarat belum terpenuhi atau batas penyimpanan tercapai.',409);
+ try{
+  const [result]=await db.batch([stmt,db.prepare('INSERT INTO audit_events(actor_id,action,target_id,created_at) SELECT ?,?,?,? WHERE changes()=1').bind(user.id,action,target,t)]);
+  return result.meta.changes?json({ok:true}):err('Syarat belum terpenuhi atau batas penyimpanan tercapai.',409);
+ }catch(e){if(/attachment_quota|CHECK constraint|UNIQUE constraint/.test(String(e?.message)))return err('Syarat belum terpenuhi atau batas penyimpanan tercapai.',409);throw e;}
 }
 export async function collaboration({p,m,url,user,env,r,readBody}){
  const db=env.DB,t=now(),staff=['owner','management'].includes(user.role);
@@ -165,9 +167,9 @@ export async function collaboration({p,m,url,user,env,r,readBody}){
   const message=typeof b?.message==='string'?b.message.trim():'';
   if(!message||message.length>1000||!['shared','internal'].includes(b?.visibility))return err('Pesan 1–1000 karakter wajib.');
   if(b.visibility==='internal'&&!staff)return err('Catatan internal khusus management.',403);
-  // Prevent stale assignments from posting after reassignment.
+  // Prevent stale assignments from posting after reassignment or on terminal orders (WEB-117).
   const guard=staff?'1=1':owns?'o.customer_id=?':"o.assigned_to=? AND EXISTS(SELECT 1 FROM users u WHERE u.id=o.assigned_to AND u.role='worker' AND NOT EXISTS(SELECT 1 FROM management_grants g WHERE g.user_id=u.id))";
-  return save(db,db.prepare("INSERT INTO order_messages(order_id,actor_id,visibility,message,created_at) SELECT o.id,?,?,?,? FROM orders o WHERE o.id=? AND "+guard+" AND (SELECT COUNT(*) FROM order_messages WHERE order_id=o.id)<500").bind(user.id,b.visibility,message,t,id,...(staff?[]:[user.id])),user,'message:'+b.visibility,id,t);
+  return save(db,db.prepare("INSERT INTO order_messages(order_id,actor_id,visibility,message,created_at) SELECT o.id,?,?,?,? FROM orders o WHERE o.id=? AND o.status NOT IN ('completed','cancelled') AND "+guard+" AND (SELECT COUNT(*) FROM order_messages WHERE order_id=o.id)<500").bind(user.id,b.visibility,message,t,id,...(staff?[]:[user.id])),user,'message:'+b.visibility,id,t);
  }
  if(action==='plan'){
   if(!staff)return err('Akses management diperlukan.',403);
