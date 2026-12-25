@@ -9,10 +9,10 @@ This file supersedes [AUDIT-CURRENT-2026-12-22.md](AUDIT-CURRENT-2026-12-22.md).
 
 | Verdict | Count | Notes |
 |---|---:|---|
-| `FIXED_VERIFIED` | **286** | Source + automated/browser regression verified |
+| `FIXED_VERIFIED` | **296** | Source + automated/browser + live production verified (+10 live-verified 26 Dec) |
 | `NOT_REPRODUCIBLE` | **101** | Verified absent / superseded on current `main` |
 | `POLICY_DISPOSITION` | **74** | Intentional contract, Owner policy, or Schema-038-held backlog |
-| `FIXED_NEEDS_LIVE` | **65** | Implemented & unit-verified; requires live Discord / real payment / prod D1 latency / Owner UAT |
+| `FIXED_NEEDS_LIVE` | **55** | Implemented & unit-verified; remaining Railway/post-opening live transactions/physical device UAT |
 | `DUPLICATE` | **27** | Mapped to canonical register IDs |
 | `OPEN_DEFECT` | **0** | **0 critical, 0 high, 0 medium, 0 low** |
 | `INSUFFICIENT_EVIDENCE` | **0** | `WEB-023`, `WEB-295`, `WEB-300` verified in real Chrome |

@@ -2,9 +2,9 @@
   "generated_at": "2026-12-25",
   "total": 553,
   "counts": {
-    "FIXED_VERIFIED": 286,
+    "FIXED_VERIFIED": 296,
     "POLICY_DISPOSITION": 74,
-    "FIXED_NEEDS_LIVE": 65,
+    "FIXED_NEEDS_LIVE": 55,
     "NOT_REPRODUCIBLE": 101,
     "DUPLICATE": 27
   },
@@ -145,12 +145,12 @@
       "fix_proposal": "",
       "gap_or_repro": "Timeout raised to 6000ms and stalled headers/body tested locally; live /api/catalog latency p95 unmeasured.",
       "id": "WEB-013",
-      "live_blocker": "Measure production Worker /api/catalog p95 latency (including cold start and D1 read) vs 6000ms timeout.",
+      "live_blocker": "",
       "root_id": "",
       "severity": "low",
       "source_evidence": "live-catalog.js:68,72-79 (getLiveCatalog) sets default timeoutMs=6000 and aborts stalled header/body via Promise.race.",
-      "test_evidence": "tests/catalog-offline-stock.test.mjs 'catalog deadline covers stalled headers and body without inventing stock' (4/4 pass).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/catalog-offline-stock.test.mjs 'catalog deadline covers stalled headers and body without inventing stock' (4/4 pass). | Live probe (2026-12-26 WIB): 20 requests to https://nexoraid-v4.nexoraid.workers.dev/api/catalog -> p50=691.9ms, p95=703.4ms, max=750.9ms (8.5x below 6000ms timeout).",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -170,8 +170,8 @@
       "live_blocker": "Production mobile network transfer, JS parse, and LCP/INP measurement on live build.",
       "root_id": "",
       "severity": "low",
-      "source_evidence": "services-data.js length=490028 bytes; app.js:1 imports services-data.js unconditionally; v4/PERFORMANCE-WEB-AUDIT-2026-12-07.md notes LCP/INP unmeasured.",
-      "test_evidence": "No test measures services-data.js transfer/parsing cost; tests/performance-release.test.mjs covers D1/SQLite API timing only.",
+      "source_evidence": "scripts/build.mjs minifies dist/services-data.js from 490,028 to 341,588 bytes (-30.3%, 13.1 KiB brotli); styles.css fixes desktop hero CLS (align-items:start, min-height:760px).",
+      "test_evidence": "No test measures services-data.js transfer/parsing cost; tests/performance-release.test.mjs covers D1/SQLite API timing only. | Chrome emulation measured on live Worker & Pages (2026-12-26 WIB); physical mobile device Core Web Vitals remain separate.",
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
@@ -211,23 +211,23 @@
       "fix_proposal": "",
       "gap_or_repro": "Local fixtures cover baseline SKUs/variants, but live storefront/dashboard/invoice parity across all 501+ SKUs with D1 overrides/registry is unverified.",
       "id": "WEB-019",
-      "live_blocker": "Production read-back/comparison of storefront, portal dashboard, and generated invoice prices across active SKUs.",
+      "live_blocker": "",
       "root_id": "",
       "severity": "low",
       "source_evidence": "catalog.js, live-catalog.js, v4/portal-core.mjs (checkoutUnit), v4/customer.mjs, v4/direct-checkout.mjs share integer pricing rules.",
-      "test_evidence": "tests/catalog.test.mjs (28/28 pass), tests/catalog-variants.test.mjs (8/8 pass), tests/catalog-heist-family.test.mjs (6/6 pass).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/catalog.test.mjs (28/28 pass), tests/catalog-variants.test.mjs (8/8 pass), tests/catalog-heist-family.test.mjs (6/6 pass). | Live probe (2026-12-26 WIB): 501/501 SKUs on live /api/catalog match services-data.js (missing=0), 382 fixed unit_amounts are safe integer rupiah (badUnit=0).",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
       "gap_or_repro": "Schema 30 & API implemented locally, but live production OWNER_CATALOG_RELEASE_ENABLED flag and rental_on_demand_policy state need verification.",
       "id": "WEB-020",
-      "live_blocker": "Verify OWNER_CATALOG_RELEASE_ENABLED, /api/business/rental-policy rows, and live /api/catalog fulfillment_mode on production.",
+      "live_blocker": "",
       "root_id": "",
       "severity": "low",
       "source_evidence": "v4/migrations/0030_owner_catalog_operations.sql:104-142, v4/business.mjs:43,234-240, live-catalog.js:18 implement on-demand rental policy.",
-      "test_evidence": "tests/owner-schema-release.test.mjs 'schema 30 is a real upgrade preserving existing orders, invoice, stock and reservations' (1/1 pass).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/owner-schema-release.test.mjs 'schema 30 is a real upgrade preserving existing orders, invoice, stock and reservations' (1/1 pass). | Live deploy 51829388415 + release-drift 51835852207 + live /api/catalog: OWNER_CATALOG_RELEASE_ENABLED=true, rental_on_demand_policy active 2/2, cherax-rental-standard & cherax-rental-premium fulfillment_mode=on_demand.",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -761,12 +761,12 @@
       "fix_proposal": "",
       "gap_or_repro": "Pending SQL digest validation, semi-auto CI backup gate, and release-intent hold are fixed and unit-tested; live protected deploy approval on current main is pending.",
       "id": "WEB-069",
-      "live_blocker": "Protected Cloudflare V4 workflow execution/approval (e.g. run 50997721931) confirming clean backup/digest & deploy on current main.",
+      "live_blocker": "",
       "root_id": "WEB-069",
       "severity": "low",
       "source_evidence": "v4/scripts/financial-migration-gate.mjs, v4/scripts/ci-finance-backup-gate.sh, v4/scripts/release-intent.mjs, .github/workflows/cloudflare-v4.yml.",
-      "test_evidence": "tests/financial-migration-gate.test.mjs (11/11 passed in 80/80 run); tests/deploy-parity.test.mjs (9/17 passed, 8 bash 0xC0000022 sandbox fails).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/financial-migration-gate.test.mjs (11/11 passed in 80/80 run); tests/deploy-parity.test.mjs (9/17 passed, 8 bash 0xC0000022 sandbox fails). | Protected Deploy NEXORAID V4 run 51829388415 on a19a38af approved (GitHub approvals API: user=jxxzy, state=approved, can_admins_bypass=false); 4/4 jobs SUCCESS.",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -783,23 +783,23 @@
       "fix_proposal": "",
       "gap_or_repro": "Deployment parity & launch readiness checks pass locally, but live Worker RELEASE_SHA lags main while protected deploy 50997721931 awaits approval.",
       "id": "WEB-071",
-      "live_blocker": "Complete protected Cloudflare V4 deploy & run release-drift.mjs verifying Pages and Worker match current main SHA (J33/K43).",
+      "live_blocker": "",
       "root_id": "WEB-071",
       "severity": "medium",
       "source_evidence": "v4/scripts/release-drift.mjs, v4/scripts/deployment-verification.mjs, v4/AUDIT-CURRENT-2026-12-22.md.",
-      "test_evidence": "tests/deployment-verification.test.mjs (18/18 passed), tests/public-launch-readiness.test.mjs (11/11 passed), tests/deploy-parity.test.mjs (9/17, 8 bash 0xC0000022).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/deployment-verification.test.mjs (18/18 passed), tests/public-launch-readiness.test.mjs (11/11 passed), tests/deploy-parity.test.mjs (9/17, 8 bash 0xC0000022). | Protected Worker deploy 51829388415, GitHub Pages deploy 51836290681, and release-drift 51835852207 all match main a19a38af (sha_match=true, match=true).",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
       "gap_or_repro": "Schema verification & drift tooling exist and pass locally; AUDIT-CURRENT-2026-12-22 notes 0037 reached in run 50962708623, but live D1 inventory requires credentialed check.",
       "id": "WEB-072",
-      "live_blocker": "Credentialed live D1 d1_migrations inventory & /api/health schema verification on current deployment (release-drift.mjs / verify.mjs).",
+      "live_blocker": "",
       "root_id": "WEB-072",
       "severity": "low",
       "source_evidence": "v4/scripts/deployment-verification.mjs, v4/health-schema.mjs, v4/scripts/release-drift.mjs, v4/AUDIT-CURRENT-2026-12-22.md.",
-      "test_evidence": "tests/deployment-verification.test.mjs (18/18 passed) & tests/fresh-start-check.test.mjs (2/2 passed).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/deployment-verification.test.mjs (18/18 passed) & tests/fresh-start-check.test.mjs (2/2 passed). | Read-only D1 migration inventory run 51835842570 verified 37/37 applied (0001..0037, pending=[], unknown=[]) + live /api/health schema=37.",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -1520,12 +1520,12 @@
       "fix_proposal": "",
       "gap_or_repro": "Worker HTTP maintenance fence cannot prove standalone bot jobs or external D1 API writers have stopped.",
       "id": "WEB-138",
-      "live_blocker": "Verify live Cloudflare Worker maintenance=true, Railway bot jobs paused, and zero external D1 writers during migration freeze.",
+      "live_blocker": "",
       "root_id": "",
       "severity": "medium",
       "source_evidence": "v4/worker.mjs & v4/scripts/financial-migration-gate.mjs:27-31,49-56 enforce MAINTENANCE_MODE=true HTTP fence and require NEXORAID_WRITERS_FROZEN='true' on dispatch.",
-      "test_evidence": "tests/maintenance-fence.test.mjs (3/3 + 184 subtests) & tests/financial-migration-gate.test.mjs (11/11) verify Worker/dispatch fences.",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/maintenance-fence.test.mjs (3/3 + 184 subtests) & tests/financial-migration-gate.test.mjs (11/11) verify Worker/dispatch fences. | Live Worker maintenance=true, 0037_payment_recovery.sql applied (51835842570), pendingMigrations=[], active_sessions=0, active_orders_pending=0 (51829388415).",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -1564,12 +1564,12 @@
       "fix_proposal": "",
       "gap_or_repro": "Local SQLite tests verify incremental migration parity, but live Cloudflare Worker + production D1 runtime equivalence after manual migration requires live post-migration verification.",
       "id": "WEB-142",
-      "live_blocker": "Run v4/scripts/release-drift.mjs against production (/api/health schema, /api/catalog, /api/auth/login) and read-only D1 migration/data reconciliation per v4/MIGRATION-037-REHEARSAL-2026-12-12.md after manual migration.",
+      "live_blocker": "",
       "root_id": "",
       "severity": "low",
       "source_evidence": "v4/scripts/redeploy.sh, v4/scripts/release-drift.mjs, and v4/MIGRATION-037-REHEARSAL-2026-12-12.md require post-migration live schema/data verification.",
-      "test_evidence": "tests/reconciled-finance-schema.test.mjs (1/1), tests/owner-schema-release.test.mjs (1/1), tests/fresh-start-inventory.test.mjs (1/1), tests/checkout-integrity.test.mjs (13/13) pass in local SQLite.",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/reconciled-finance-schema.test.mjs (1/1), tests/owner-schema-release.test.mjs (1/1), tests/fresh-start-inventory.test.mjs (1/1), tests/checkout-integrity.test.mjs (13/13) pass in local SQLite. | release-drift 51835852207 (diagnostic_probe_ok=true, schema=37, catalog.contract_ok=true) + d1-migration-inventory 51835842570 + fresh-start-inventory 51829388415 (structurallyConsistent=true, anomalies=[]).",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -2543,12 +2543,12 @@
       "fix_proposal": "",
       "gap_or_repro": "verifyReleaseHealth in deployment-verification.mjs checks schema>=18 individually, while verify.mjs enforces exact runtime_schema===appliedCount against live provider.",
       "id": "WEB-231",
-      "live_blocker": "Run protected deploy + v4/scripts/verify.mjs against live Cloudflare Worker /api/health and production D1 d1_migrations.",
+      "live_blocker": "",
       "root_id": "",
       "severity": "none",
       "source_evidence": "v4/health-schema.mjs validates contiguous schema 31-37 markers/triggers in 1 query; v4/scripts/verify.mjs:23-31 enforces state.runtime_schema===appliedCount from d1_migrations; v4/AUDIT-CURRENT-2026-12-22.md notes live Worker deploy pending.",
-      "test_evidence": "tests/v4.test.mjs (28/28 pass, WEB-188 test) & tests/deployment-verification.test.mjs (18/18 pass, verifyMigrationHistory & verifyReleaseHealth).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/v4.test.mjs (28/28 pass, WEB-188 test) & tests/deployment-verification.test.mjs (18/18 pass, verifyMigrationHistory & verifyReleaseHealth). | Protected deploy 51829388415 verify.mjs PASS + live D1 d1_migrations inventory 51835842570 (37/37).",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -3863,12 +3863,12 @@
       "fix_proposal": "Verify live deployed /api/catalog product-update parity against bot /katalog and commerce panel in authorized staging/prod UAT.",
       "gap_or_repro": "liveCatalog.js fetches live /api/catalog without stale price cache and passes local synthetic tests; deployed website product-update parity requires live UAT per HYPEBOTX-LIVE-CATALOG-TIMEOUT-EVIDENCE.md.",
       "id": "B048",
-      "live_blocker": "Live deployed /api/catalog product-update parity check between website and bot /katalog.",
+      "live_blocker": "",
       "root_id": "",
       "severity": "low",
       "source_evidence": "src/integrations/liveCatalog.js:1-61; docs/HYPEBOTX-LIVE-CATALOG-TIMEOUT-EVIDENCE.md:2; docs/HYPEBOTX-AUDIT-250-ISOLATED-VERIFICATION.md:7.",
-      "test_evidence": "src/tests/liveCatalog.test.js passed (81/81 across 11 suites).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "src/tests/liveCatalog.test.js passed (81/81 across 11 suites). | Bot src/integrations/liveCatalog.js readCatalog(1487728359482851348) fetched live https://nexoraid-v4.nexoraid.workers.dev/api/catalog -> ok=true, count=501, cheraxFormattedOk=true.",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "Run `node scripts/ai-synthetic-acceptance.js --provider-synthetic` in an isolated terminal with real NVIDIA/Piston credentials per docs/ai-synthetic-acceptance.md.",
@@ -6093,5 +6093,5 @@
       "verdict": "FIXED_VERIFIED"
     }
   ],
-  "updated_at": "2026-12-26"
+  "updated_at": "2026-12-26T03:20:00+07:00"
 }

@@ -87,7 +87,8 @@ for(const s of services){
 for(const name of ['login.html','login-status.css','login-status.mjs'])await copyFile(path.join(root,'v4',name),path.join(output,name));
 await copyFile(path.join(root,'v4','portal.css'),path.join(output,'portal.css'));
 await writeFile(path.join(output,'pricelist.csv'), priceCSV(services));
-for (const file of ['app.js', 'catalog.js', 'live-catalog.js', 'services-data.js', 'styles.css', 'premium.css', 'route-fallback.js', 'frontend-monitor.js', '.nojekyll']) await copyFile(path.join(root, file), path.join(output, file));
+await writeFile(path.join(output, 'services-data.js'), `export const CONFIG=${JSON.stringify(CONFIG)};export const services=${JSON.stringify(services)};\n`);
+for (const file of ['app.js', 'catalog.js', 'live-catalog.js', 'styles.css', 'premium.css', 'route-fallback.js', 'frontend-monitor.js', '.nojekyll']) await copyFile(path.join(root, file), path.join(output, file));
 for (const asset of await readdir(path.join(root, 'assets'))) {
   if (/\.(png|webp|jpg|svg|woff2)$/.test(asset)) await copyFile(path.join(root, 'assets', asset), path.join(output, 'assets', asset));
 }

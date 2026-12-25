@@ -65,3 +65,14 @@ Owner has approved separating technical readiness before opening, operational re
 * K46: final strict acceptance remains separate from an approved operational opening. Owner retains the maintenance toggle. After opening, verify OAuth entry, public readiness and real events; immediately freeze if a critical invariant fails.
 
 No runtime authorization, financial policy, maintenance flag, secret, migration or strict checklist state is altered by this amendment. The opening report is advisory and cannot change or bypass the existing deployment gate.
+
+## Owner single-maintainer governance & conditional launch authorization — 26 December 2026 WIB
+
+Owner (`jxxzy`) formally established the **single-maintainer branch protection policy** for both `jxxzy/nexoraid-id.github.io` and `jxxzy/nexoraid-bot` (`required_approving_review_count: 0`, while keeping `required_pull_request_reviews`, `required_status_checks`, `enforce_admins: true`, `required_conversation_resolution: true`, `allow_force_pushes: false`, `allow_deletions: false`).
+
+Verified pre-opening live evidence (26 Dec 2026 WIB):
+* **Website production (`a19a38af`):** Cloudflare V4 deploy `51829388415` (4/4 jobs PASS, real GitHub `cloudflare-v4` approval by `jxxzy` with `can_admins_bypass: false`), GitHub Pages deploy `51836290681` (3/3 jobs PASS, `img-src` CSP verified), D1 migration inventory `51835842570` (`37/37` applied, `pending: []`, `unknown: []`), live operational D1 inventory (`structurallyConsistent: true`, `anomalies: []`, `rental_on_demand_policy: 2/2`).
+* **Security & `I17` / `J33`:** `discord-membership-probe.yml` run `51835845743` (`BOT_MEMBER_VERIFIED`, HTTP 200), 64-hex `NEXORAID_TICKET_MACHINE_KEY != NEXORAID_BOT_API_KEY` verified, live negative auth probes `401`, real GitHub `/approvals` records verified (`51829388415`, `51835842570`, `51835845743`), bot production dependency audit `0` vulnerabilities (`51842141282`).
+* **Bot PR #109 (`a048cc6`):** Merged under Owner-approved single-maintainer governance (`Bot CI` `51842141264`, `Cross-repo UAT` `51842141261`, `Security audit` `51842141282` all PASS); patches 5 high `domutils` CVEs, closes all 23 bot register defects, and pins website release.
+* **Owner conditional authorization (`K02`, `K03`, `K46`, public launch, `MAINTENANCE_MODE=false`):** Authorized for controlled public opening once pre-opening technical gates, CLS/catalog optimization, Superadmin UAT, and Railway sync are verified. Post-opening event-dependent gates (`D22`, `H05`, `H08`, `K30`, `K35`) remain tracked for genuine post-opening transactions without fabricated receipts.
+
