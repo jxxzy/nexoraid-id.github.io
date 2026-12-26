@@ -9,7 +9,7 @@ import {htmlReferences,cssReferences} from './asset-references.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'dist');
-const pages = ['index.html', 'layanan.html', 'detail.html', 'cara-order.html', 'seller.html', 'faq.html', 'tentang.html', 'kontak.html', 'kebijakan.html', 'promo.html', 'harga.html', 'keranjang.html', '404.html'];
+const pages = ['index.html', 'layanan.html', 'detail.html', 'cara-order.html', 'seller.html', 'faq.html', 'tentang.html', 'kontak.html', 'kebijakan.html', 'promo.html', 'harga.html', 'keranjang.html', 'hypehostx.html', '404.html'];
 const siteURL = process.env.SITE_URL ? new URL(process.env.SITE_URL.replace(/\/$/, '') + '/') : null;
 if (siteURL && !['https:', 'http:'].includes(siteURL.protocol)) throw new Error('SITE_URL must be HTTP(S).');
 const basePath = siteURL ? siteURL.pathname : '/';
@@ -41,7 +41,9 @@ for (const page of pages) {
   let content = await readFile(path.join(root, page), 'utf8');
   if(page!=='404.html'){
     const active=page==='detail.html'?'layanan.html':page;
-    const activeHeader=header.replace(/ aria-current="page"/g,'').replace('href="'+active+'"','href="'+active+'" aria-current="page"');
+    const hostLink='<a href="hypehostx.html"'+(active==='hypehostx.html'?' aria-current="page"':'')+'>HYPEHOSTX</a>';
+    const headerWithHost=header.replace('<a href="keranjang.html"',hostLink+'<a href="keranjang.html"');
+    const activeHeader=headerWithHost.replace(/ aria-current="page"/g,'').replace('href="'+active+'"','href="'+active+'" aria-current="page"');
     content=content.replace(/<header class="site-header">[\s\S]*?<\/header>/,activeHeader).replace(/<footer class="footer">[\s\S]*?<\/footer>/,footer);
     if(page==='faq.html'||page==='seller.html'||page==='index.html') content=content.replace(/Rp1\.500\.000/g,()=>escapeHTML(sellerFee));
     if(page==='faq.html')for(const [id,previous] of [['windows-license','Rp75.000'],['office-license','Rp75.000'],['windows-office-bundle','Rp100.000']]) {const service=services.find(s=>s.id===id); const label=id==='windows-license'?'Windows 10/11 License':id==='office-license'?'Microsoft Office License':'Bundle Windows + Office'; content=content.replace(label+' '+previous,()=>label+' '+escapeHTML(service.price));}
