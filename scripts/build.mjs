@@ -9,7 +9,7 @@ import {htmlReferences,cssReferences} from './asset-references.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'dist');
-const pages = ['index.html', 'layanan.html', 'detail.html', 'cara-order.html', 'seller.html', 'faq.html', 'tentang.html', 'kontak.html', 'kebijakan.html', 'promo.html', 'harga.html', 'keranjang.html', '404.html'];
+const pages = ['index.html', 'layanan.html', 'detail.html', 'cara-order.html', 'seller.html', 'faq.html', 'tentang.html', 'kontak.html', 'kebijakan.html', 'promo.html', 'harga.html', 'keranjang.html', 'hypehostx.html', '404.html'];
 const siteURL = process.env.SITE_URL ? new URL(process.env.SITE_URL.replace(/\/$/, '') + '/') : null;
 if (siteURL && !['https:', 'http:'].includes(siteURL.protocol)) throw new Error('SITE_URL must be HTTP(S).');
 const basePath = siteURL ? siteURL.pathname : '/';
@@ -59,7 +59,8 @@ for (const page of pages) {
   }
   if(page==='index.html'){
     const featured=HOME_FEATURED_IDS.map(id=>services.find(s=>s.id===id)).filter(Boolean);
-    const cards=featured.map(s=>'<article class="service-card"><h3><a href="'+serviceHref(s)+'">'+escapeHTML(s.name)+'</a></h3><p>'+escapeHTML(s.desc)+'</p><div class="service-price"><small>Harga katalog acuan</small><strong>'+escapeHTML(s.price)+'</strong></div><div class="service-actions"><a class="text-link" href="'+serviceHref(s)+'">Lihat detail ↗</a></div></article>').join('');
+    const hypehostCard='<article class="service-card"><h3><a href="hypehostx.html">HYPEHOSTX — Universal Console Host</a></h3><p>WebKit, homebrew, firmware, dan compatibility center.</p><div class="service-actions"><a class="text-link" href="hypehostx.html">Lihat portal ↗</a></div></article>';
+    const cards=hypehostCard+featured.map(s=>'<article class="service-card"><h3><a href="'+serviceHref(s)+'">'+escapeHTML(s.name)+'</a></h3><p>'+escapeHTML(s.desc)+'</p><div class="service-price"><small>Harga katalog acuan</small><strong>'+escapeHTML(s.price)+'</strong></div><div class="service-actions"><a class="text-link" href="'+serviceHref(s)+'">Lihat detail ↗</a></div></article>').join('');
     content=content.replace(/(<div class="service-grid" id="featuredServices">)[\s\S]*?<\/div>(?=<\/div><\/section>)/,(_,start)=>start+cards+'</div>');
     if(!content.includes('Harga katalog acuan'))throw Error('Homepage fallback generation failed');
     const dirIds=Object.keys(categories).filter(c=>c!=='all');
