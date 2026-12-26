@@ -56,7 +56,11 @@ def main():
     with open(sys.argv[2], encoding="utf-8") as f:
         findings = json.load(f)
     if not validate_metadata(findings):
-        print("A68: unreviewed finding count or metadata.")
+        if isinstance(findings, list):
+            summary = sorted({str((f.get("File"), f.get("RuleID"), f.get("StartLine"), f.get("EndLine"))) for f in findings if isinstance(f, dict)})
+            print("A68: unreviewed finding count or metadata: count="+str(len(findings))+" locations="+str(summary[:20]))
+        else:
+            print("A68: unreviewed finding count or metadata: non-list report")
         return 1
     if sys.argv[1] == "--metadata":
         print("A68: 77 matches restricted to exact previously reviewed index location.")
