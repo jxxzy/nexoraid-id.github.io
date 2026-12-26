@@ -63,8 +63,8 @@ jobs:
           python3 - v4/security/a68-reviewed-fingerprints.txt "$work/config/.gitleaksignore" <<'PY'
           import pathlib, re, sys
           lines=[s for s in pathlib.Path(sys.argv[1]).read_text().splitlines() if s and not s.startswith('#')]
-          pattern=r'[0-9a-f]{40}:tests/(?:maintenance-oauth\.test\.mjs|v4\.test\.mjs):discord-client-id:[1-9][0-9]*'
-          if len(lines)!=15 or len(set(lines))!=15 or any(not re.fullmatch(pattern,s) for s in lines):
+          pattern=r'[0-9a-f]{40}:tests/(?:maintenance-oauth\.test\.mjs|v4\.test\.mjs|downloads\.test\.mjs):discord-client-id:[1-9][0-9]*'
+          if len(lines)!=16 or len(set(lines))!=16 or any(not re.fullmatch(pattern,s) for s in lines):
               raise SystemExit('Invalid reviewed A68 fingerprint inventory')
           pathlib.Path(sys.argv[2]).write_text('\n'.join(lines)+'\n')
           PY
