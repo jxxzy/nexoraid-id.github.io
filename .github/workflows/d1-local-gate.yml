@@ -1,4 +1,5 @@
 name: Isolated D1 migration gate
+# Keep protected release changes covered by the pull-request D1 gate.
 on:
   workflow_call:
   pull_request:
