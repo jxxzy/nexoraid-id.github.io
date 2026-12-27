@@ -21,7 +21,7 @@ echo "Deploy existing Worker: $PUBLIC_ORIGIN ($RELEASE_SHA)"
 npm test
 bash v4/scripts/release-security.sh
 SITE_URL="$PUBLIC_ORIGIN" npm run build
-for file in portal.html portal.css portal.mjs portal-guest.mjs portal-ui.mjs portal-core.mjs portal-customer-sync.mjs portal-history.mjs portal-business.mjs portal-products.mjs portal-owner.mjs portal-catalog-images.mjs portal-seller-review.mjs portal-seller-payout.mjs portal-xlsx.mjs portal-inventory.mjs portal.webmanifest portal-sw.js portal-offline.html; do cp "v4/$file" "dist/$file"; done
+for file in portal.html portal.css portal.mjs portal-guest.mjs portal-ui.mjs portal-core.mjs portal-customer-sync.mjs portal-history.mjs portal-business.mjs portal-products.mjs portal-owner.mjs portal-catalog-images.mjs portal-seller-review.mjs portal-seller-payout.mjs portal-xlsx.mjs portal-inventory.mjs portal-downloads.mjs portal.webmanifest portal-sw.js portal-offline.html; do cp "v4/$file" "dist/$file"; done
 npm install --no-save --package-lock=false playwright@1.56.1
 npx playwright install chromium
 node tests/browser.mjs

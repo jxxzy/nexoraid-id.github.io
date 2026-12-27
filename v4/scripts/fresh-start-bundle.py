@@ -23,11 +23,12 @@ REVIEW = {"audit_events", "payout_requests", "operating_expenses", "supplier_mov
 # Seller configuration and financial rows must not be silently discarded by a reset.
 SELLER_REVIEW = set(["seller_rate_versions","seller_program_versions","seller_sale_attributions","seller_commission_reviews","seller_earning_entries","seller_payout_intents","seller_payout_decisions","seller_payout_consumed","seller_payout_receipts"])
 CATALOG_REVIEW = {"catalog_product_registry", "catalog_inventory", "catalog_product_images", "rental_on_demand_policy", "rental_on_demand_orders"}
-REVIEW |= SELLER_REVIEW | CATALOG_REVIEW
+DOWNLOAD_REVIEW = {"download_categories", "download_products", "download_releases", "download_files", "download_mirrors", "download_permissions", "download_events", "download_reports", "download_health_checks", "download_announcements", "download_audit_logs"}
+REVIEW |= SELLER_REVIEW | CATALOG_REVIEW | DOWNLOAD_REVIEW
 SELLER_MIGRATION = "0029_seller_finance.sql"
 
 def missing_tables(history):
-    introduced = [("0025_direct_checkout.sql", {"checkout_fee_charges"}), ("0026_customer_cart_drafts.sql", {"customer_cart_drafts"}), ("0027_worker_handoffs.sql", {"order_worker_handoffs"}), (SELLER_MIGRATION, SELLER_REVIEW), ("0030_owner_catalog_operations.sql", CATALOG_REVIEW), ("0035_mabar_worker_bonus.sql", {"order_mabar_bonuses"})]
+    introduced = [("0025_direct_checkout.sql", {"checkout_fee_charges"}), ("0026_customer_cart_drafts.sql", {"customer_cart_drafts"}), ("0027_worker_handoffs.sql", {"order_worker_handoffs"}), (SELLER_MIGRATION, SELLER_REVIEW), ("0030_owner_catalog_operations.sql", CATALOG_REVIEW), ("0035_mabar_worker_bonus.sql", {"order_mabar_bonuses"}), ("0038_download_center.sql", DOWNLOAD_REVIEW)]
     return set().union(*(t for n,t in introduced if n not in history))
 
 def tables(db):
@@ -66,10 +67,11 @@ def config_bundle(source_sql, *, confirm_trial, discard_trial_audit, archive_app
         checked(source)
         expected = set(CONFIG) | TRANSIENT | ORDERS | REVIEW
         found = tables(source)
-        base34 = expected - {"order_mabar_bonuses"}
+        base37 = expected - DOWNLOAD_REVIEW
+        base34 = base37 - {"order_mabar_bonuses"}
         base29 = base34 - CATALOG_REVIEW
         base = base29 - SELLER_REVIEW
-        if tables(target) != expected or found not in (expected, base34, base29, base, base - {"order_worker_handoffs"}, base - {"order_worker_handoffs", "customer_cart_drafts"}, base - {"order_worker_handoffs", "customer_cart_drafts", "checkout_fee_charges"}):
+        if tables(target) != expected or found not in (expected, base37, base34, base29, base, base - {"order_worker_handoffs"}, base - {"order_worker_handoffs", "customer_cart_drafts"}, base - {"order_worker_handoffs", "customer_cart_drafts", "checkout_fee_charges"}):
             raise ValueError("Unclassified schema")
         if any(count(source,t) for t in SELLER_REVIEW & found):
             raise ValueError("Seller records require separate preservation and reconciliation")

@@ -9,7 +9,7 @@ import {htmlReferences,cssReferences} from './asset-references.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'dist');
-const pages = ['index.html', 'layanan.html', 'detail.html', 'cara-order.html', 'seller.html', 'faq.html', 'tentang.html', 'kontak.html', 'kebijakan.html', 'promo.html', 'harga.html', 'keranjang.html', 'hypehostx.html', 'download-center.html', '404.html'];
+const pages = ['index.html', 'layanan.html', 'detail.html', 'cara-order.html', 'seller.html', 'faq.html', 'tentang.html', 'kontak.html', 'kebijakan.html', 'promo.html', 'harga.html', 'keranjang.html', 'hypehostx.html', 'download-center.html', 'downloads.html', 'download-detail.html', '404.html'];
 const siteURL = process.env.SITE_URL ? new URL(process.env.SITE_URL.replace(/\/$/, '') + '/') : null;
 if (siteURL && !['https:', 'http:'].includes(siteURL.protocol)) throw new Error('SITE_URL must be HTTP(S).');
 const basePath = siteURL ? siteURL.pathname : '/';
@@ -40,7 +40,7 @@ const sellerFee=seller.details.find(([key])=>key==='Biaya Daftar')[1];
 for (const page of pages) {
   let content = await readFile(path.join(root, page), 'utf8');
   if(page!=='404.html'){
-    const active=page==='detail.html'?'layanan.html':page;
+    const active=page==='detail.html'?'layanan.html':(page==='downloads.html'||page==='download-detail.html')?'download-center.html':page;
     const hostLink='<a href="hypehostx.html"'+(active==='hypehostx.html'?' aria-current="page"':'')+'>HYPEHOSTX</a>';
     const headerWithHost=header.replace('<a href="keranjang.html"',hostLink+'<a href="keranjang.html"');
     const activeHeader=headerWithHost.replace(/ aria-current="page"/g,'').replace('href="'+active+'"','href="'+active+'" aria-current="page"');
@@ -97,7 +97,7 @@ for(const name of ['login.html','login-status.css','login-status.mjs'])await cop
 await copyFile(path.join(root,'v4','portal.css'),path.join(output,'portal.css'));
 await writeFile(path.join(output,'pricelist.csv'), priceCSV(services));
 await writeFile(path.join(output, 'services-data.js'), `export const CONFIG=${JSON.stringify(CONFIG)};export const services=${JSON.stringify(services)};\n`);
-for (const file of ['app.js', 'catalog.js', 'live-catalog.js', 'styles.css', 'premium.css', 'route-fallback.js', 'frontend-monitor.js', 'download-center.css', '.nojekyll']) await copyFile(path.join(root, file), path.join(output, file));
+for (const file of ['app.js', 'catalog.js', 'live-catalog.js', 'downloads.js', 'downloads.css', 'styles.css', 'premium.css', 'route-fallback.js', 'frontend-monitor.js', 'download-center.css', '.nojekyll']) await copyFile(path.join(root, file), path.join(output, file));
 for (const asset of await readdir(path.join(root, 'assets'))) {
   if (/\.(png|webp|jpg|svg|woff2)$/.test(asset)) await copyFile(path.join(root, 'assets', asset), path.join(output, 'assets', asset));
 }
@@ -105,7 +105,7 @@ try { await copyFile(path.join(root, 'CNAME'), path.join(output, 'CNAME')); } ca
 await writeFile(path.join(output, 'robots.txt'), `User-agent: *\nAllow: /\n${siteURL ? 'Sitemap: ' + new URL('sitemap.xml', siteURL).href + '\n' : ''}`);
 // Emit a sitemap only when the real deployment URL is known.
 if (siteURL) {
-  const urls = [...pages.filter(p => !['404.html', 'detail.html'].includes(p)).map(p => p === 'index.html' ? '' : p), ...servicePages];
+  const urls = [...pages.filter(p => !['404.html', 'detail.html', 'download-detail.html'].includes(p)).map(p => p === 'index.html' ? '' : p), ...servicePages];
   await writeFile(path.join(output, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(url => `<url><loc>${escapeHTML(new URL(url, siteURL).href)}</loc></url>`).join('\n')}\n</urlset>\n`);
 } else {
   // An empty sitemap replaces any previous production URLs in local previews.

@@ -377,8 +377,8 @@ test('WEB-188: health schema tail reads one metadata snapshot and fails closed o
   }
   const env={DB,PUBLIC_ORIGIN:'https://nexoraid.example',DISCORD_CLIENT_ID:'123',DISCORD_CLIENT_SECRET:'fixture',OWNER_CATALOG_RELEASE_ENABLED:'true',MAINTENANCE_MODE:'true'};
   const h=()=>worker.fetch(req('/api/health'),env);
-  const healthy=await h();assert.equal(healthy.status,200);assert.equal((await healthy.json()).schema,37);
-  for(const [kind,name] of [['VIEW','low_invoice_schema_v31'],['VIEW','non_joki_no_fee_v32'],['VIEW','investor_paused_v33'],['VIEW','refund_commission_policy_v34'],['VIEW','mabar_bonus_policy_v35'],['VIEW','management_seller_policy_v36'],['VIEW','paid_requested_refund_v37'],['VIEW','payment_attachment_retry_v37'],['TRIGGER','refund_only_before_work'],['TRIGGER','attachment_quota'],['TRIGGER','mabar_bonus_snapshot'],['TRIGGER','seller_refunded_review_guard_v34']]){
+  const healthy=await h();assert.equal(healthy.status,200);const hJson=await healthy.json();assert.equal(hJson.schema,38);assert.equal(hJson.download_center_enabled,true);
+  for(const [kind,name] of [['VIEW','low_invoice_schema_v31'],['VIEW','non_joki_no_fee_v32'],['VIEW','investor_paused_v33'],['VIEW','refund_commission_policy_v34'],['VIEW','mabar_bonus_policy_v35'],['VIEW','management_seller_policy_v36'],['VIEW','paid_requested_refund_v37'],['VIEW','payment_attachment_retry_v37'],['VIEW','download_center_v38'],['TRIGGER','download_release_publish_guard'],['TRIGGER','refund_only_before_work'],['TRIGGER','attachment_quota'],['TRIGGER','mabar_bonus_snapshot'],['TRIGGER','seller_refunded_review_guard_v34']]){
    sql.exec('SAVEPOINT health_tail');try{
     sql.exec('DROP '+kind+' '+name);assert.equal(await healthSchemaTail(DB),null,name);const r=await h();assert.equal(r.status,503,name);assert.equal((await r.json()).schema,null,name);
    }finally{sql.exec('ROLLBACK TO health_tail; RELEASE health_tail');}
