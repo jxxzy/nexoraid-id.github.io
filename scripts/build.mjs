@@ -9,7 +9,7 @@ import {htmlReferences,cssReferences} from './asset-references.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'dist');
-const pages = ['index.html', 'layanan.html', 'detail.html', 'cara-order.html', 'seller.html', 'faq.html', 'tentang.html', 'kontak.html', 'kebijakan.html', 'promo.html', 'harga.html', 'keranjang.html', 'hypehostx.html', '404.html'];
+const pages = ['index.html', 'layanan.html', 'detail.html', 'cara-order.html', 'seller.html', 'faq.html', 'tentang.html', 'kontak.html', 'kebijakan.html', 'promo.html', 'harga.html', 'keranjang.html', 'hypehostx.html', 'download-center.html', '404.html'];
 const siteURL = process.env.SITE_URL ? new URL(process.env.SITE_URL.replace(/\/$/, '') + '/') : null;
 if (siteURL && !['https:', 'http:'].includes(siteURL.protocol)) throw new Error('SITE_URL must be HTTP(S).');
 const basePath = siteURL ? siteURL.pathname : '/';
@@ -97,7 +97,7 @@ for(const name of ['login.html','login-status.css','login-status.mjs'])await cop
 await copyFile(path.join(root,'v4','portal.css'),path.join(output,'portal.css'));
 await writeFile(path.join(output,'pricelist.csv'), priceCSV(services));
 await writeFile(path.join(output, 'services-data.js'), `export const CONFIG=${JSON.stringify(CONFIG)};export const services=${JSON.stringify(services)};\n`);
-for (const file of ['app.js', 'catalog.js', 'live-catalog.js', 'styles.css', 'premium.css', 'route-fallback.js', 'frontend-monitor.js', '.nojekyll']) await copyFile(path.join(root, file), path.join(output, file));
+for (const file of ['app.js', 'catalog.js', 'live-catalog.js', 'styles.css', 'premium.css', 'route-fallback.js', 'frontend-monitor.js', 'download-center.css', '.nojekyll']) await copyFile(path.join(root, file), path.join(output, file));
 for (const asset of await readdir(path.join(root, 'assets'))) {
   if (/\.(png|webp|jpg|svg|woff2)$/.test(asset)) await copyFile(path.join(root, 'assets', asset), path.join(output, 'assets', asset));
 }
