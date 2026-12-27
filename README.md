@@ -6,6 +6,7 @@ Website statis multipage bertema biru neon dengan aksen pink, tampilan terminal 
 
 - `index.html` — Beranda bertema terminal dengan pencarian instan, shortcut keyboard, direktori kategori dinamis, preview ilustrasi layanan, local activity feed, animasi orbit, dan program seller.
 - `layanan.html` — Katalog 58 layanan, pencarian isi detail, filter kategori, pembanding hingga tiga layanan, subtotal indikatif untuk harga pasti, urutan nama/harga, pagination, dan kondisi hasil kosong.
+- `downloads.html` & `download-detail.html` — **NEXORAID Download Center** (Schema 038): pusat unduhan resmi untuk launcher, software, patch, mod, dan file game berizin dengan checksum SHA-256 + WebCrypto local verifier, multi-mirror failover, HTTP Range resume (R2/HTTPS), dan Portal RBAC 6 role. Lihat `docs/DOWNLOAD_CENTER_ARCHITECTURE.md`, `docs/DOWNLOAD_CENTER_API.md`, `docs/DOWNLOAD_CENTER_SECURITY.md`, dan `docs/DOWNLOAD_CENTER_DEPLOYMENT.md`.
 - `detail.html?id=akun-game-premium` — Detail yang bisa dibagikan, pricelist lengkap, salin format pesanan, salin tautan, dan layanan terkait. Semua 58 ID layanan bisa dibuka langsung.
 - `cara-order.html` — Alur pemesanan serta catatan GTA, akun game, dan lisensi.
 - `seller.html` — Program seller Rp1.500.000 dan langkah pendaftaran.
