@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d1a"><title>Download Center — NEXORAID</title>
 <meta name="description" content="NEXORAID Download Center untuk launcher dan paket eksperimental owner-provided.">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="premium.css"><link rel="stylesheet" href="download-center.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="premium.css"><link rel="stylesheet" href="download-center.css"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://nexoraid-v4.nexoraid.workers.dev; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'"><script type="module" src="app.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Langsung ke konten</a>
@@ -30,5 +30,6 @@
 <section class="download-warning"><div class="container warning-inner"><div><span class="kicker">IMPORTANT</span><h2>Gunakan dengan tanggung jawab.</h2></div><p>NEXORAID hanya menampilkan tautan yang disediakan Owner dan tidak mengklaim kepemilikan, keaslian, keamanan, atau dukungan resmi atas paket pihak ketiga. GTA VI dan merek terkait adalah milik pemegang hak masing-masing. Publikasikan atau gunakan hanya jika memiliki izin yang sesuai.</p></div></section>
 </main>
 <footer class="footer"><div class="container footer-bottom"><span>© <span data-year>2026</span> NEXORAID.</span><span>DOWNLOAD CENTER · GAMING · SOFTWARE</span></div></footer>
-<script type="module">const t=document.querySelector('#navToggle'),m=document.querySelector('#navMenu');if(t&&m)t.addEventListener('click',()=>{const o=t.getAttribute('aria-expanded')==='true';t.setAttribute('aria-expanded',String(!o));m.classList.toggle('is-open',!o)});document.querySelectorAll('[data-year]').forEach(e=>e.textContent=new Date().getFullYear());</script>
+<button class="back-to-top" id="backToTop" type="button" aria-label="Kembali ke atas">↑</button><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="copyDialog" class="copy-dialog" aria-labelledby="copyTitle"><h2 id="copyTitle">Salin secara manual</h2><p>Browser belum mengizinkan penyalinan otomatis. Pilih teks berikut lalu salin.</p><label for="copyFallback" class="sr-only">Teks untuk disalin</label><textarea id="copyFallback" readonly rows="9"></textarea><button type="button" id="closeCopyDialog" class="btn btn-primary">Selesai</button></dialog>
 </body></html>

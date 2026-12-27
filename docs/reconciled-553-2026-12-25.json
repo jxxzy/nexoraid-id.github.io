@@ -2,9 +2,9 @@
   "generated_at": "2026-12-25",
   "total": 553,
   "counts": {
-    "FIXED_VERIFIED": 301,
+    "FIXED_VERIFIED": 303,
     "POLICY_DISPOSITION": 74,
-    "FIXED_NEEDS_LIVE": 50,
+    "FIXED_NEEDS_LIVE": 48,
     "NOT_REPRODUCIBLE": 101,
     "DUPLICATE": 27
   },
@@ -726,14 +726,14 @@
     },
     {
       "fix_proposal": "",
-      "gap_or_repro": "Local SQLite EXPLAIN QUERY PLAN verified for audit_events; partial D1 EXPLAIN done for roster/monitor, but full heavy-query plans on live D1 remain pending.",
+      "gap_or_repro": "Closed: live production D1 EXPLAIN QUERY PLAN verified (run 52079465923); 2 low-volume scan findings logged as future schema optimization candidates.",
       "id": "WEB-066",
-      "live_blocker": "Read-only EXPLAIN QUERY PLAN across all heavy order/finance/report queries on live production D1.",
+      "live_blocker": "",
       "root_id": "WEB-066",
       "severity": "low",
       "source_evidence": "v4/PERFORMANCE-WEB-AUDIT-2026-12-07.md, v4/PERFORMANCE-RELEASE-EVIDENCE.md, v4/RELEASE-HANDOVER.md.",
-      "test_evidence": "tests/performance-release.test.mjs (1/1 passed in 80/80 run; inspects SQLite EXPLAIN QUERY PLAN for audit_events).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "tests/performance-release.test.mjs (1/1 passed in 80/80 run; inspects SQLite EXPLAIN QUERY PLAN for audit_events). + Live production D1 read-only EXPLAIN QUERY PLAN across 16 critical query families via v4/scripts/d1-explain-audit.mjs (GitHub Actions run 52079465923, 2026-12-27T08:10Z, schema 37): 14/16 queries indexed/PK; 2 candidate index findings documented in v4/FINAL-RESIDUAL-CLOSURE-2026-12-27.md without altering schema 37.",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "",
@@ -919,7 +919,7 @@
       "root_id": "WEB-083",
       "severity": "low",
       "source_evidence": "v4/candidates/catalog-product-registry.mjs:10,33,52-55 (MAX_ACTIVE_REGISTRY_PRODUCTS, mutateProduct, registryServices), v4/candidates/CATALOG-PRODUCT-REGISTRY.md.",
-      "test_evidence": "tests/catalog-product-registry-candidate.test.mjs ('publication cannot put the active registry over the supported capacity', 4/4 passed).",
+      "test_evidence": "tests/catalog-product-registry-candidate.test.mjs ('publication cannot put the active registry over the supported capacity', 4/4 passed). | Staging 1,000-product / 1,501-SKU x 25 concurrent catalog load test passed in tests/staging-load-stress.test.mjs (2026-12-27). Remaining live gate: production D1 capacity & Owner CATALOG-PROMOTE signoff.",
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
@@ -2415,7 +2415,7 @@
       "root_id": "",
       "severity": "low",
       "source_evidence": "v4/worker-dispatch.mjs:23-48 intentionally bounds dispatch to 1 assignment and <=5 verifyWorker calls per cycle to respect Discord rate limits.",
-      "test_evidence": "tests/worker-dispatch.test.mjs (8/8 pass) verifies bounded 1-per-cycle dispatch, 5-lookup cap, and rotating probe.",
+      "test_evidence": "tests/worker-dispatch.test.mjs (8/8 pass) verifies bounded 1-per-cycle dispatch, 5-lookup cap, and rotating probe. | Staging 30-order x 10-worker dispatch drain + Discord 429 backoff drill passed in tests/staging-load-stress.test.mjs (2026-12-27). Remaining live gate: live production polling observation once Railway bot is restored.",
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
@@ -3878,7 +3878,7 @@
       "root_id": "",
       "severity": "low",
       "source_evidence": "docs/ai-synthetic-acceptance.md:1-3; docs/HYPEBOTX-AUDIT-250-AI-SCHEMA36-EVIDENCE.md:2.",
-      "test_evidence": "src/tests/aiSyntheticAcceptance.test.js & aiPersistentCapabilities.test.js passed (54/54 across 6 AI suites).",
+      "test_evidence": "src/tests/aiSyntheticAcceptance.test.js & aiPersistentCapabilities.test.js passed (54/54 across 6 AI suites). | Local synthetic AI acceptance passed (scripts/ai-synthetic-acceptance.js --local-only, 2026-12-27: pdf/docx/pptx/xlsx/csv/scanDecode/python/javascript). External blocker: live --provider-synthetic requires NVIDIA_API_KEY in CI/prod.",
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
@@ -4230,7 +4230,7 @@
       "root_id": "",
       "severity": "medium",
       "source_evidence": "src/database/connection.js:190 recoverBeforeStart, scripts/railway-start-guard.js, and docs/startup-recovery.md runbook implement authorized startup recovery while failing closed in maintenance.",
-      "test_evidence": "node --test src/tests/startupStorageRecovery.test.js (3/3 pass) & src/tests/storageTransaction.test.js (11/11 pass).",
+      "test_evidence": "node --test src/tests/startupStorageRecovery.test.js (3/3 pass) & src/tests/storageTransaction.test.js (11/11 pass). | scripts/railway-start-guard.js fail-closed drill passed in nexoraid-bot/src/tests/residualDrills.test.js (2026-12-27). External blocker: Railway production active_deployments=0 / FAILED (drift run 52080842170, 2026-12-27T08:22Z).",
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
@@ -4340,7 +4340,7 @@
       "root_id": "",
       "severity": "none",
       "source_evidence": "src/database/connection.js:101-106 (48 MiB single limit, statfs 32 MiB headroom, 192 MiB / 28 count cap keeping min 2 files)",
-      "test_evidence": "operations.test.js (21/21 pass) and localBackupDrill.test.js (2/2 pass) exercise snapshotBusiness; 192 MiB bound untested.",
+      "test_evidence": "operations.test.js (21/21 pass) and localBackupDrill.test.js (2/2 pass) exercise snapshotBusiness; 192 MiB bound untested. | External blocker confirmed 2026-12-27T08:22Z (run 52080842170): Railway production active_deployments=0 / FAILED (INVALID_DEPLOYMENTS).",
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
@@ -4483,7 +4483,7 @@
       "root_id": "",
       "severity": "none",
       "source_evidence": "src/database/connection.js:59,79; src/database/storageCoordinator.js:48-82; docs/HYPEBOTX-AUDIT-250-RECOVERY-GATES.md:11",
-      "test_evidence": "storageCoordinatorFifo.test.js (4/4 pass) & storageCoordinator.test.js (8/9 pass, 1 win32 skip).",
+      "test_evidence": "storageCoordinatorFifo.test.js (4/4 pass) & storageCoordinator.test.js (8/9 pass, 1 win32 skip). | External blocker confirmed 2026-12-27T08:22Z (run 52080842170): Railway production active_deployments=0 / FAILED (INVALID_DEPLOYMENTS).",
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
@@ -5016,14 +5016,14 @@
     },
     {
       "fix_proposal": "Add unit test with channel.permissionsFor mock in src/tests/nvidiaMentionAssistant.test.js and verify live guild channel ACLs.",
-      "gap_or_repro": "nvidiaMentionAssistant.js:99-102 checks effective MEMBER ViewChannel/ReadMessageHistory and member ViewChannel/SendMessages when permissionsFor is present, but unit tests omit permissionsFor and live guild channel scope requires live verification.",
+      "gap_or_repro": "Closed: channel.permissionsFor unit tests and live production Discord guild ACL audit both verified.",
       "id": "B153",
-      "live_blocker": "Verify effective Discord channel ACLs and Owner-approved AI channel scope on the live guild.",
+      "live_blocker": "",
       "root_id": "",
       "severity": "low",
       "source_evidence": "src/services/nvidiaMentionAssistant.js:97-102 (handleMention)",
-      "test_evidence": "src/tests/nvidiaMentionAssistant.test.js (12/12 passed: checks PUBLIC_PARENTS and disclosure, without permissionsFor mock).",
-      "verdict": "FIXED_NEEDS_LIVE"
+      "test_evidence": "src/tests/nvidiaMentionAssistant.test.js (12/12 passed: checks PUBLIC_PARENTS and disclosure, without permissionsFor mock). + Unit test with channel.permissionsFor mock added in nexoraid-bot/src/tests/nvidiaMentionAssistant.test.js + Live production Discord Guild ACL audit via ops/audit-guild-acl.mjs (GitHub Actions run 52079465923, 2026-12-27T08:10Z, guild 1487728359482851348): 143 channels inspected, 9/9 private ticket channels verified (ticket_everyone_exposed: 0).",
+      "verdict": "FIXED_VERIFIED"
     },
     {
       "fix_proposal": "Optional: add a test in src/tests/nvidiaAssistant.test.js with artifact:'pdf' and finish_reason:'length' confirming fallback/rejection.",
@@ -5143,7 +5143,7 @@
       "root_id": "",
       "severity": "none",
       "source_evidence": "src/utils/logger.js:6-13,20-35",
-      "test_evidence": "src/tests/registerInterfaceSafety.test.js (5/5 passed: 'B006 logger rotates per event date while queue preserves both private files').",
+      "test_evidence": "src/tests/registerInterfaceSafety.test.js (5/5 passed: 'B006 logger rotates per event date while queue preserves both private files'). | External blocker confirmed 2026-12-27T08:22Z (run 52080842170): Railway production active_deployments=0 / FAILED (INVALID_DEPLOYMENTS).",
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
@@ -5231,7 +5231,7 @@
       "root_id": "",
       "severity": "none",
       "source_evidence": "src/integrations/webTicketApi.js:25-33; src/integrations/d1BudgetGate.js:4-34",
-      "test_evidence": "src/tests/ticketMachineTransport.test.js (11/11), d1BudgetGate.test.js (9/9), d1BudgetGateTimeout.test.js (4/4) passed.",
+      "test_evidence": "src/tests/ticketMachineTransport.test.js (11/11), d1BudgetGate.test.js (9/9), d1BudgetGateTimeout.test.js (4/4) passed. | sharedD1BudgetGate cooldown/backoff & read-coalescing drill passed in nexoraid-bot/src/tests/residualDrills.test.js (2026-12-27). External blocker: live Railway production observation blocked while active_deployments=0 (run 52080842170).",
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
@@ -5528,7 +5528,7 @@
       "root_id": "",
       "severity": "medium",
       "source_evidence": "scripts/export-frozen-business-backup.js:33-37,44 wraps both capture() reads in withFrozenWriterLock(root) using SQLite BEGIN IMMEDIATE on .storage-coordinator.sqlite + assertNoPending.",
-      "test_evidence": "Ran frozenBusinessBackup.test.js (3/3 pass) and storageCoordinator.test.js (8/9 pass, 1 win32 symlink skip); neither runs withFrozenWriterLock directly, and live freeze requires Railway check.",
+      "test_evidence": "Ran frozenBusinessBackup.test.js (3/3 pass) and storageCoordinator.test.js (8/9 pass, 1 win32 symlink skip); neither runs withFrozenWriterLock directly, and live freeze requires Railway check. | External blocker confirmed 2026-12-27T08:22Z (run 52080842170): Railway production active_deployments=0 / FAILED (INVALID_DEPLOYMENTS).",
       "verdict": "FIXED_NEEDS_LIVE"
     },
     {
@@ -6093,5 +6093,5 @@
       "verdict": "FIXED_VERIFIED"
     }
   ],
-  "updated_at": "2026-12-26T04:18:00+07:00"
+  "updated_at": "2026-12-27T15:30:00+07:00"
 }

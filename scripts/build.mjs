@@ -114,7 +114,7 @@ if (siteURL) {
 
 // Verify references against the artifact, including GitHub Pages subpath-safe links.
 let references = 0;
-for (const page of [...pages.filter(p => p !== '404.html'),'login.html',...servicePages,'styles.css','premium.css','portal.css','login-status.css']) {
+for (const page of [...pages.filter(p => p !== '404.html'),'login.html',...servicePages,'styles.css','premium.css','portal.css','login-status.css','download-center.css']) {
   const content = await readFile(path.join(output, page), 'utf8');
   for (const value of page.endsWith('.css')?cssReferences(content):htmlReferences(content)) {
     if (/^(?:https?:|#|data:)/.test(value)) continue;
