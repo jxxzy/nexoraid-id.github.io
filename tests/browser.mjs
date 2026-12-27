@@ -29,7 +29,20 @@ try{
    await cspPage.goto(origin+'/index.html');
    await cspPage.locator('#homeSearchInput').fill('OptiWindows');
    await cspPage.locator('#homeSearchResults [data-suggestion]').first().waitFor();
-   console.log('A71 Chromium: same-origin script works, inline scripts/handlers and frames denied; public search works under HTTP policy.');
+   await cspContext.route(origin+'/download-center.html',async route=>{
+    const response=await route.fetch();
+    await route.fulfill({response,headers:{...response.headers(),'content-security-policy':documentPolicy('/download-center.html')}});
+   });
+   const dcErrors=[];cspPage.on('console',m=>{if(m.type()==='error'&&/Content Security Policy/i.test(m.text()))dcErrors.push(m.text());});
+   await cspPage.setViewportSize({width:375,height:812});
+   await cspPage.goto(origin+'/download-center.html');
+   await cspPage.locator('#navToggle').click();
+   assert.equal(await cspPage.locator('#navToggle').getAttribute('aria-expanded'),'true');
+   assert.deepEqual(dcErrors,[]);
+   const dcColors=await cspPage.evaluate(()=>({guideH2:getComputedStyle(document.querySelector('.download-guide h2')).color,cardLink:getComputedStyle(document.querySelector('.release-card .text-link')).color}));
+   assert.equal(dcColors.guideH2,'rgb(16, 24, 40)');
+   assert.equal(dcColors.cardLink,'rgb(23, 92, 211)');
+   console.log('A71 Chromium: same-origin script works, inline scripts/handlers and frames denied; public search and download-center work under HTTP policy.');
   }finally{await cspContext.close();}
 
 
@@ -396,7 +409,7 @@ try{
   await runPortalBackendE2E({browser,url,portalFiles});
   const {runPortalOfflineE2E}=await import('./portal-offline-e2e.mjs');await runPortalOfflineE2E(browser);
   // Check every public page at phone, tablet and desktop widths. No real login or live order.
-  for(const name of ['index.html','layanan.html','download-center.html','detail.html?id=optiwindows','cara-order.html','seller.html','faq.html','tentang.html','kontak.html','kebijakan.html','promo.html','harga.html','keranjang.html','login.html']){
+  for(const name of ['index.html','layanan.html','download-center.html','hypehostx.html','detail.html?id=optiwindows','cara-order.html','seller.html','faq.html','tentang.html','kontak.html','kebijakan.html','promo.html','harga.html','keranjang.html','login.html']){
    const response=await desktopPage.goto(url+name);assert.ok(response.ok(),name);await desktopPage.locator('h1').first().waitFor();
     for(const width of [320,390,768,1024,1440]){await desktopPage.setViewportSize({width,height:900});await desktopPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));const layout=await desktopPage.evaluate(()=>({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,sections:[...document.querySelectorAll('body > *,main > *')].map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {tag:el.tagName,id:el.id,className:String(el.className),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,overflowX:s.overflowX};}).filter(el=>el.left< -1||el.right>innerWidth+1||el.scrollWidth>el.clientWidth+1)}));assert.ok(layout.scrollWidth<=layout.viewport,name+' overflow at '+width+'px: '+JSON.stringify(layout));}
   }

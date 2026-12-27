@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import worker,{documentPolicy} from '../v4/worker.mjs';
 const origin='https://nexoraid.example';
 const ASSETS={fetch:async r=>{
@@ -62,4 +63,20 @@ test('anonymous portal renders login immediately without DB or upstream; cookie 
  const checkout=await worker.fetch(new Request(origin+'/portal.html?view=shop&from=basket'),env);assert.match(await checkout.text(),/auth\/login" hidden/);
  const existing=await worker.fetch(new Request(origin+'/portal.html',{headers:{cookie:'nexo_session='+'a'.repeat(72)}}),env);assert.doesNotMatch(await existing.text(),/data-guest-ready/);
  const maintenance=await worker.fetch(new Request(origin+'/portal.html'),{...env,MAINTENANCE_MODE:'true'});assert.equal(maintenance.status,303);assert.equal(maintenance.headers.get('location'),'/login.html');
+});
+
+test('all public HTML pages including download-center and hypehostx enforce CSP parity with zero inline scripts',async()=>{
+ const publicPages=['index.html','layanan.html','detail.html','cara-order.html','seller.html','faq.html','tentang.html','kontak.html','kebijakan.html','promo.html','harga.html','keranjang.html','hypehostx.html','download-center.html'];
+ for(const file of publicPages){
+  const html=await readFile(new URL('../'+file,import.meta.url),'utf8');
+  assert.doesNotMatch(html,/<script(?![^>]*\bsrc=)[^>]*>/i,file+' must not contain inline scripts blocked by HTTP CSP');
+  assert.match(html,/<script[^>]*type="module"[^>]*src="app\.js"/i,file+' must load external app.js');
+  const csp=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/i)?.[1]||'';
+  assert.ok(csp.includes("script-src 'self'"),file+' missing script-src self CSP');
+  assert.ok(csp.includes("connect-src 'self' https://nexoraid-v4.nexoraid.workers.dev"),file+' missing Worker connect-src CSP');
+  assert.ok(html.includes('id="backToTop"')&&html.includes('id="toast"')&&html.includes('id="copyDialog"'),file+' missing shared UI shell controls');
+ }
+ const dcCss=await readFile(new URL('../download-center.css',import.meta.url),'utf8');
+ assert.match(dcCss,/\.release-card \.text-link\{[^}]*color:#175cd3/);
+ assert.match(dcCss,/\.guide-grid h2\{[^}]*color:#101828/);
 });
