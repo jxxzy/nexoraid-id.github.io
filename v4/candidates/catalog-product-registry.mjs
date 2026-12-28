@@ -48,7 +48,7 @@ export async function registryProductExists(db,id,states=['active']){
  return states.includes(row?.state);
 }
 
-export const registryEnabled=env=>(env?.PUBLIC_ORIGIN==='https://staging.invalid'&&env?.CATALOG_PRODUCT_REGISTRY_CANDIDATE_ENABLED==='true')||(env?.PUBLIC_ORIGIN==='https://nexoraid-v4.nexoraid.workers.dev'&&env?.OWNER_CATALOG_RELEASE_ENABLED==='true');
+export const registryEnabled=env=>(env?.PUBLIC_ORIGIN==='https://staging.invalid'&&env?.CATALOG_PRODUCT_REGISTRY_CANDIDATE_ENABLED==='true')||((env?.PUBLIC_ORIGIN==='https://nexoraid-v4.nexoraid.workers.dev'||(/^https:\/\/[a-z0-9.-]+$/i.test(env.NEXORAID_NODE_ORIGIN||'')&&env?.PUBLIC_ORIGIN===env.NEXORAID_NODE_ORIGIN))&&env?.OWNER_CATALOG_RELEASE_ENABLED==='true');
 export async function registryReady(db){
  try{
   const row=await db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE (type='table' AND name='catalog_product_registry' AND instr(sql,'service_id')>0 AND instr(sql,'state')>0 AND instr(sql,'revision')>0) OR (type='index' AND name='catalog_product_registry_state' AND instr(sql,'catalog_product_registry')>0) OR (type='trigger' AND name IN ('catalog_product_registry_insert_guard','catalog_product_registry_update_guard','catalog_product_registry_no_delete') AND instr(sql,'RAISE(ABORT')>0)").first();
