@@ -7,6 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import worker from '../worker.mjs';
 import {openSqliteBinding} from './sqlite-binding.mjs';
+import {sharedCartEnabled} from '../shared-cart-policy.mjs';
+import {registryEnabled} from '../candidates/catalog-product-registry.mjs';
 
 test('real V4 schema and worker operate on local SQLite',async()=>{
   const dir=mkdtempSync(path.join(os.tmpdir(),'nexo-v4-'));
@@ -25,7 +27,11 @@ test('real V4 schema and worker operate on local SQLite',async()=>{
     sql.close();
     db=openSqliteBinding(file);
     const env={DB:db,PUBLIC_ORIGIN:'https://example.test',OWNER_DISCORD_ID:owner,
+      NEXORAID_NODE_ORIGIN:'https://example.test',SHARED_CART_ENABLED:'true',
       DISCORD_CLIENT_ID:'test',DISCORD_CLIENT_SECRET:'test',OWNER_CATALOG_RELEASE_ENABLED:'true'};
+    assert.equal(sharedCartEnabled(env),true);
+    assert.equal(registryEnabled(env),true);
+    assert.equal(registryEnabled({...env,PUBLIC_ORIGIN:'https://other.test'}),false);
     const call=(p,headers={})=>worker.fetch(new Request('https://example.test'+p,{headers}),env);
     const health=await call('/api/health');
     assert.equal(health.status,200);
