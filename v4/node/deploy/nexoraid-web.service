@@ -10,6 +10,7 @@ Group=nexoraid
 WorkingDirectory=/home/nexoraid/apps/nexoraid-web-azure
 EnvironmentFile=/etc/nexoraid-web.env
 Environment=NODE_ENV=production
+ExecStartPre=/usr/bin/node v4/node/preflight.mjs
 ExecStart=/usr/bin/node v4/node/server.mjs
 Restart=on-failure
 RestartSec=5
