@@ -92,12 +92,12 @@ async function main() {
     throw Error('PUBLIC_ORIGIN must be an HTTPS origin without a trailing slash');
   const filename = process.env.NEXORAID_DB_PATH;
   if (!filename || !(await stat(filename)).isFile()) throw Error('Existing database required');
-  const env = {...process.env, DB:openSqliteBinding(filename),
+  const env = {...process.env, NEXORAID_NODE_ORIGIN:origin.origin, DB:openSqliteBinding(filename),
     ASSETS:assetBinding(process.env.NEXORAID_ASSET_DIR || 'dist'),
     NEXORAID_CLIENT_IP_HEADER:'x-nexoraid-client-ip',
     PUBLIC_RATE_LIMIT_REQUIRED:'true',PUBLIC_CATALOG_LIMIT:createLimiter(120),PUBLIC_OAUTH_LIMIT:createLimiter(20)};
   const worker = (await import('../worker.mjs')).default;
-  const port = Number(process.env.PORT || 3000);
+  const port = Number(process.env.PORT || 3100);
   if (!Number.isInteger(port) || port<1 || port>65535) throw Error('Invalid port');
   const server = makeServer(worker,env);
   server.listen(port,'127.0.0.1',()=>console.log('NEXORAID listening on loopback port '+port));
