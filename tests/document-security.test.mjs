@@ -47,7 +47,8 @@ test('A71 HTTP policy distinguishes portal and public resource requirements',asy
  assert.ok(portal.includes("base-uri 'none'"));
  assert.ok(portal.includes("connect-src 'self';"));
  assert.doesNotMatch(portal,/unsafe-inline|fonts.googleapis|workers.dev/);
- assert.ok(catalog.includes("https://nexoraid-v4.nexoraid.workers.dev"));
+ assert.ok(catalog.includes("connect-src 'self';"));
+ assert.doesNotMatch(catalog,/workers\.dev/);
  assert.ok(catalog.includes("https://fonts.googleapis.com"));
  assert.ok(catalog.includes("https://fonts.gstatic.com"));
  const r=await worker.fetch(new Request(origin+'/portal.html'),{ASSETS});
