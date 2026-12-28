@@ -29,7 +29,7 @@ async function memberRequest(request,url,options,id,oauth,timeoutMs){
 }
 export async function guildMembership(env,id,request=fetch,timeoutMs=8000){
  if(!validId(id)||typeof env.DISCORD_MEMBERSHIP_BOT_TOKEN!=='string'||!env.DISCORD_MEMBERSHIP_BOT_TOKEN.trim())return result(503,'NOT_CONFIGURED');
- return memberRequest(request,'https://discord.com/api/v10/guilds/'+GUILD+'/members/'+id,{headers:{authorization:'Bot '+env.DISCORD_MEMBERSHIP_BOT_TOKEN.trim(),accept:'application/json','user-agent':'DiscordBot (https://nexoraid-v4.nexoraid.workers.dev, 4.0)'},redirect:'manual'},id,false,timeoutMs);
+ return memberRequest(request,'https://discord.com/api/v10/guilds/'+GUILD+'/members/'+id,{headers:{authorization:'Bot '+env.DISCORD_MEMBERSHIP_BOT_TOKEN.trim(),accept:'application/json','user-agent':'DiscordBot (NEXORAID, 4.0)'},redirect:'manual'},id,false,timeoutMs);
 }
 export async function membershipStatus(env,id,request=fetch){
  const check=await guildMembership(env,id,request);
