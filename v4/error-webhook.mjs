@@ -92,7 +92,7 @@ export async function reportFrontendError(request,env,ctx,send=report){
  const length=request.headers.get('content-length');
  if(request.body!==null||(length!==null&&length!=='0'))return result(400);
  if(!env.NEXORAID_WEB_ERROR_WEBHOOK_URL||typeof ctx?.waitUntil!=='function')return result(204);
- const ip=request.headers.get('cf-connecting-ip')||'',limiter=env.PUBLIC_CATALOG_LIMIT;
+ const ip=request.headers.get(env.NEXORAID_CLIENT_IP_HEADER||'cf-connecting-ip')||'',limiter=env.PUBLIC_CATALOG_LIMIT;
  if(!/^[0-9a-f:.]{2,64}$/i.test(ip)||typeof limiter?.limit!=='function')return result(204);
  try{
   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('nexoraid:frontend:'+ip.toLowerCase())));

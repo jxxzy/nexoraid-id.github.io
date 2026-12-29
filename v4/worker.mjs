@@ -154,7 +154,7 @@ export async function discordIdentity(env,code,request=fetch,report=(details)=>c
  async function send(url,options,limit=8000){
   return boundedDiscordResponse(request,url,options,Math.max(1,Math.min(limit,deadline-Date.now())));
  }
- const headers={'accept':'application/json','user-agent':'NEXORAID/4.0 (https://nexoraid-v4.nexoraid.workers.dev)'};
+ const headers={'accept':'application/json','user-agent':'NEXORAID/4.0'};
  try{
   const form=new URLSearchParams({client_id:env.DISCORD_CLIENT_ID.trim(),client_secret:env.DISCORD_CLIENT_SECRET.trim(),grant_type:'authorization_code',code,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/callback',...(verifier?{code_verifier:verifier}:{})}).toString();
   const response=await send('https://discord.com/api/oauth2/token',{method:'POST',headers:{...headers,'content-type':'application/x-www-form-urlencoded'},body:form});
@@ -557,7 +557,7 @@ export function documentPolicy(path){
  const portal=['/portal.html','/portal-offline.html'].includes(path);
  const common="default-src 'self'; script-src 'self'; script-src-attr 'none'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'self'; manifest-src 'self'; worker-src 'self'";
  return portal?common+"; base-uri 'none'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'":
-  common+"; base-uri 'self'; connect-src 'self' https://nexoraid-v4.nexoraid.workers.dev; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://nexoraid-v4.nexoraid.workers.dev";
+  common+"; base-uri 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:";
 }
 function documentSecurity(response,path){
  if(!/^text\/html(?:;|$)/i.test(response.headers.get('content-type')||''))return response;

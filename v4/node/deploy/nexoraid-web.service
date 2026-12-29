@@ -1,0 +1,27 @@
+[Unit]
+Description=NEXORAID web
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nexoraid
+Group=nexoraid
+WorkingDirectory=/home/nexoraid/apps/nexoraid-web-azure
+EnvironmentFile=/etc/nexoraid-web.env
+Environment=NODE_ENV=production
+ExecStartPre=/usr/bin/node v4/node/preflight.mjs
+ExecStart=/usr/bin/node v4/node/server.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/nexoraid-web
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
