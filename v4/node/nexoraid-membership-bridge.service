@@ -1,0 +1,23 @@
+[Unit]
+Description=NEXORAID restricted Discord membership lookup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nexoraid
+Group=nexoraid-web
+RuntimeDirectory=nexoraid-membership
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/node /opt/nexoraid-web/v4/node/membership-bridge.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0007
+
+[Install]
+WantedBy=multi-user.target

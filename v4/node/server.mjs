@@ -3,6 +3,7 @@ import {readFile, realpath, stat} from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {openSqliteBinding} from './sqlite-binding.mjs';
+import {membershipBridgeFetch} from './membership-bridge.mjs';
 
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
@@ -95,6 +96,7 @@ async function main() {
   const env = {...process.env, NEXORAID_NODE_ORIGIN:origin.origin, DB:openSqliteBinding(filename),
     ASSETS:assetBinding(process.env.NEXORAID_ASSET_DIR || 'dist'),
     NEXORAID_CLIENT_IP_HEADER:'x-nexoraid-client-ip',
+    ...(process.env.NEXORAID_MEMBERSHIP_SOCKET ? {DISCORD_MEMBERSHIP_BOT_TOKEN:'local-bridge',DISCORD_MEMBERSHIP_FETCH:membershipBridgeFetch(process.env.NEXORAID_MEMBERSHIP_SOCKET)} : {}),
     PUBLIC_RATE_LIMIT_REQUIRED:'true',PUBLIC_CATALOG_LIMIT:createLimiter(120),PUBLIC_OAUTH_LIMIT:createLimiter(20)};
   const worker = (await import('../worker.mjs')).default;
   const port = Number(process.env.PORT || 3100);
