@@ -36,7 +36,8 @@ jobs:
     uses: ./.github/workflows/d1-local-gate.yml
   release-intent:
     needs: [security, staging]
-    if: github.ref == 'refs/heads/main'
+    # Azure is authoritative. Keep legacy production deployment disabled.
+    if: github.ref == 'refs/heads/main' && false
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
