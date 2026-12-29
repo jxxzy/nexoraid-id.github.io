@@ -62,7 +62,7 @@ export function makeServer(worker, env, {maxBody = 8*1024*1024} = {}) {
       const headers = new Headers();
       for (let i=0;i<req.rawHeaders.length;i+=2) {
         const name=req.rawHeaders[i].toLowerCase();
-        if (!['host','x-real-ip','x-nexoraid-client-ip','connection','transfer-encoding'].includes(name))
+        if (!['host','x-real-ip','x-nexoraid-client-ip','cf-connecting-ip','connection','transfer-encoding'].includes(name))
           headers.append(name,req.rawHeaders[i+1]);
       }
       const ip = req.headers['x-real-ip'];
