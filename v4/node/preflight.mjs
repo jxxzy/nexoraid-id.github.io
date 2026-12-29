@@ -4,8 +4,11 @@ import worker from '../worker.mjs';
 
 async function check() {
   const required=['PUBLIC_ORIGIN','NEXORAID_DB_PATH','DISCORD_CLIENT_ID','DISCORD_CLIENT_SECRET',
-    'DISCORD_MEMBERSHIP_BOT_TOKEN','OWNER_DISCORD_ID','NEXORAID_BOT_API_KEY','NEXORAID_TICKET_MACHINE_KEY'];
+    'OWNER_DISCORD_ID','NEXORAID_BOT_API_KEY','NEXORAID_TICKET_MACHINE_KEY'];
   if(required.some(name=>!process.env[name])) throw Error('Required configuration missing');
+  if(!process.env.DISCORD_MEMBERSHIP_BOT_TOKEN){
+    if(!process.env.NEXORAID_MEMBERSHIP_SOCKET||!(await stat(process.env.NEXORAID_MEMBERSHIP_SOCKET)).isSocket()) throw Error('Required configuration missing');
+  }
   const origin=new URL(process.env.PUBLIC_ORIGIN);
   if(origin.protocol!=='https:'||origin.origin!==process.env.PUBLIC_ORIGIN) throw Error('Invalid HTTPS origin');
   const actor=process.env.NEXORAID_BOT_API_KEY,machine=process.env.NEXORAID_TICKET_MACHINE_KEY;
