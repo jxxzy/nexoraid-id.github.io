@@ -156,7 +156,9 @@ export async function discordIdentity(env,code,request=fetch,report=(details)=>c
  }
  const headers={'accept':'application/json','user-agent':'NEXORAID/4.0'};
  try{
-  const form=new URLSearchParams({client_id:env.DISCORD_CLIENT_ID.trim(),client_secret:env.DISCORD_CLIENT_SECRET.trim(),grant_type:'authorization_code',code,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/callback',...(verifier?{code_verifier:verifier}:{})}).toString();
+  // Discord supports S256 PKCE exchanges with client_id alone. Keep the
+  // confidential-client secret for older flows that do not have a verifier.
+  const form=new URLSearchParams({client_id:env.DISCORD_CLIENT_ID.trim(),grant_type:'authorization_code',code,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/callback',...(verifier?{code_verifier:verifier}:{client_secret:env.DISCORD_CLIENT_SECRET.trim()})}).toString();
   const response=await send('https://discord.com/api/oauth2/token',{method:'POST',headers:{...headers,'content-type':'application/x-www-form-urlencoded'},body:form});
   stage='token_response';
   if(!response.ok){
