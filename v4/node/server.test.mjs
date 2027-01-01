@@ -39,3 +39,22 @@ test('HTTP bridge replaces untrusted client IP and preserves cookies',async()=>{
     assert.equal(r.headers.getSetCookie().length,2);
   } finally {await new Promise(resolve=>server.close(resolve));}
 });
+
+test('OAuth callback ignores speculative loads and coalesces identical in-flight exchanges',async()=>{
+  const state='a'.repeat(72);let calls=0, release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const worker={async fetch(){calls++;await gate;return new Response(null,{status:303,headers:{location:'/'}});}};
+  const server=makeServer(worker,{PUBLIC_ORIGIN:'https://example.test'});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const url='http://127.0.0.1:'+server.address().port+'/api/auth/callback?code=fixture&state='+state;
+  const headers={cookie:'nexo_flow_'+state+'=fixture'};
+  try{
+    assert.equal((await fetch(url,{headers:{...headers,'sec-purpose':'prefetch'},redirect:'manual'})).status,204);
+    assert.equal(calls,0);
+    const a=fetch(url,{headers,redirect:'manual'}),b=fetch(url,{headers,redirect:'manual'});
+    for(let i=0;i<100&&calls===0;i++)await new Promise(r=>setTimeout(r,5));
+    await new Promise(r=>setTimeout(r,40));
+    assert.equal(calls,1);release();
+    assert.deepEqual((await Promise.all([a,b])).map(r=>r.status),[303,303]);
+  }finally{release();await new Promise(resolve=>server.close(resolve));}
+});
