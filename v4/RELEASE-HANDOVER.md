@@ -1,5 +1,11 @@
 # NEXORAID / HYPEBOTX — CURRENT RELEASE HANDOVER
 
+## 1 January 2027 WIB — Azure catalog follow-up
+
+- Deployed website revision `3c53ede282c316ab5863f282f084990bfce411f7`. The prior Azure build did not recognize the Azure hostname for live catalog loading. The catalog now uses the configured marketplace origin for both host checks and API requests.
+- Full source tests, Node tests, build, built-origin regression, live health, live catalog and OAuth start passed. Existing database and previous release retained. Bot revision remains `2d224a14d949f392c6ae5dda1b3fd7e4210be33e`.
+- Real Discord user login and Google security review remain unverified. Main remains protected.
+
 ## 1 January 2027 WIB — Azure recovery evidence
 
 - Website deployed from `affe2e90bc7f0feb5d95d504de0ddc5ebf831b45`; bot deployed from `2d224a14d949f392c6ae5dda1b3fd7e4210be33e` to the existing Azure VM. Code was staged and tested before restart; the prior web directory and database were retained. GitHub main remains protected and has not been updated.
