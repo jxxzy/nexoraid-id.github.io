@@ -1,5 +1,13 @@
 # NEXORAID / HYPEBOTX — CURRENT RELEASE HANDOVER
 
+## 1 January 2027 WIB — Azure recovery evidence
+
+- Website deployed from `affe2e90bc7f0feb5d95d504de0ddc5ebf831b45`; bot deployed from `2d224a14d949f392c6ae5dda1b3fd7e4210be33e` to the existing Azure VM. Code was staged and tested before restart; the prior web directory and database were retained. GitHub main remains protected and has not been updated.
+- Web: 1,895/1,895 source tests and 10/10 Node tests passed. Build and public health passed, schema 37, login configured, OAuth start 303. Bot: 1,405 passed, 2 skipped, 0 failed. PM2 online with zero restarts at verification; authenticated web API health passed against the deployed web release.
+- Corrected OAuth PKCE exchange and error reporting, and bot links to use the configured web origin. No real user Discord authorization was completed during verification. No new production test records or maintenance setting changes were made.
+- Chrome Safe Browsing warning remains unverified. The screenshot did not establish the full hostname. The accessible Google Search Console account had no existing site properties; security review and any required cleanup remain open. Do not claim a clean security verdict.
+- Release status remains subject to existing acceptance gates. These checks do not close protected business or Owner sign-off blockers.
+
 ## Current checkpoint — 22 December 2026 WIB (verification rerun)
 
 - Re-ran `npm run check`: **1,876/1,876** passed; build produced **514 pages** and verified **16,453 local links/assets**.
