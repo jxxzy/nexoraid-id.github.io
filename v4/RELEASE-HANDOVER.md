@@ -1,5 +1,11 @@
 # NEXORAID / HYPEBOTX — CURRENT RELEASE HANDOVER
 
+## 2 January 2027 WIB — Discord login investigation
+
+- Live failures at 17:12 UTC returned Discord `invalid_grant` during token exchange. Public login redirect, callback URI, PKCE challenge and cookie matched. A client credentials check succeeded and its diagnostic token was revoked immediately.
+- Deployed `f784d5abb4d9402df213f1b0f7908ee590f45b44` with fixed-category provider error diagnostics. No authorization codes, tokens or secrets are logged. Full source tests, build, health and login initiation passed.
+- A fresh user authorization is still required to identify the remaining failure and verify login. No successful real-user login is claimed.
+
 ## 1 January 2027 WIB — Azure catalog follow-up
 
 - Deployed website revision `3c53ede282c316ab5863f282f084990bfce411f7`. The prior Azure build did not recognize the Azure hostname for live catalog loading. The catalog now uses the configured marketplace origin for both host checks and API requests.
