@@ -1,5 +1,11 @@
 # NEXORAID / HYPEBOTX — CURRENT RELEASE HANDOVER
 
+## 2 January 2027 WIB — Google security report
+
+- The owner-approved URL-prefix property for the Azure web origin was verified in Search Console using an HTML meta tag, retained in the homepage.
+- Security Issues reports one deceptive-pages issue with no example URLs. Public responses matched local server responses for the inspected pages, and the deployed tracked source matched its release.
+- As a precaution, public links to two unverified external executable archives and their source folder were held. No external files were deleted. This does not establish the cause of Google's flag. Revision `325baa551cf56691a5dc122f1495d7bdb883c779` passed build, focused tests and live health checks.
+
 ## 2 January 2027 WIB — Discord login investigation
 
 - Live failures at 17:12 UTC returned Discord `invalid_grant` during token exchange. Public login redirect, callback URI, PKCE challenge and cookie matched. A client credentials check succeeded and its diagnostic token was revoked immediately.
