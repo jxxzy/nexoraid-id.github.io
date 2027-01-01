@@ -1,6 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import {copyFile,readdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {releaseSha} from './release.mjs';
 
 const origin=new URL(process.env.PUBLIC_ORIGIN||'');
 if(origin.protocol!=='https:' || origin.origin!==process.env.PUBLIC_ORIGIN ||
@@ -26,3 +27,15 @@ async function rewrite(dir) {
   }
 }
 await rewrite('dist');
+
+
+// Record the source revision only when supplied by the release process or
+// established from a clean checkout. Unknown revisions remain null.
+const git=(args)=>spawnSync('git',args,{encoding:'utf8'});
+const explicit=process.env.NEXORAID_RELEASE_SHA;
+if(explicit&&!releaseSha(explicit))throw Error('Invalid NEXORAID_RELEASE_SHA');
+const head=git(['rev-parse','--verify','HEAD']);
+const status=git(['status','--porcelain','--untracked-files=normal']);
+const cleanHead=head.status===0&&status.status===0&&!status.stdout.trim()?releaseSha(head.stdout.trim()):null;
+if(explicit&&cleanHead&&explicit!==cleanHead)throw Error('Release SHA does not match checkout');
+await writeFile(path.join('dist','nexoraid-release.json'),JSON.stringify({sha:releaseSha(explicit)||cleanHead})+'\n');

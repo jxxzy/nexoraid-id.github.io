@@ -337,8 +337,12 @@ async function handle(r,env){
   const verifier=scopedValue||(legacy?getCookie(r,'nexo_pkce'):'');
   if(!validVerifier(verifier))return fail('invalid_state');
   if(url.searchParams.getAll('code').length>1||url.searchParams.getAll('error').length>1||code&&url.searchParams.has('error'))return fail('invalid_grant');
-  if(url.searchParams.get('error')==='access_denied')return fail('access_denied');
-  if(!code||code.length>2048)return fail('invalid_grant');
+  const providerError=url.searchParams.get('error');
+  if(providerError){
+   const allowed=['access_denied','invalid_request','unauthorized_client'];
+   return fail(allowed.includes(providerError)?providerError:'provider_error');
+  }
+  if(!code||code.length>2048)return fail('invalid_request');
   const result=await discordIdentity(env,code,env.DISCORD_OAUTH_FETCH||fetch,undefined,verifier,true);
   if(result.error)return fail(result.error);
   const user=result.user;

@@ -4,6 +4,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {openSqliteBinding} from './sqlite-binding.mjs';
 import {membershipBridgeFetch} from './membership-bridge.mjs';
+import {readReleaseSha} from './release.mjs';
 
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
@@ -93,7 +94,9 @@ async function main() {
     throw Error('PUBLIC_ORIGIN must be an HTTPS origin without a trailing slash');
   const filename = process.env.NEXORAID_DB_PATH;
   if (!filename || !(await stat(filename)).isFile()) throw Error('Existing database required');
-  const env = {...process.env, NEXORAID_NODE_ORIGIN:origin.origin, DB:openSqliteBinding(filename),
+  const assetDirectory=process.env.NEXORAID_ASSET_DIR || 'dist';
+  const release=await readReleaseSha(assetDirectory);
+  const env = {...process.env, RELEASE_SHA:release, NEXORAID_NODE_ORIGIN:origin.origin, DB:openSqliteBinding(filename),
     ASSETS:assetBinding(process.env.NEXORAID_ASSET_DIR || 'dist'),
     NEXORAID_CLIENT_IP_HEADER:'x-nexoraid-client-ip',
     ...(process.env.NEXORAID_MEMBERSHIP_SOCKET ? {DISCORD_MEMBERSHIP_BOT_TOKEN:'local-bridge',DISCORD_MEMBERSHIP_FETCH:membershipBridgeFetch(process.env.NEXORAID_MEMBERSHIP_SOCKET)} : {}),
