@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker from '../v4/worker.mjs';
+import worker,{discordIdentity} from '../v4/worker.mjs';
 
 const origin='https://nexoraid.example';
 const state='a'.repeat(72), verifier='b'.repeat(43);
@@ -21,4 +21,19 @@ test('callback distinguishes provider failures and missing codes from expired gr
   assert.equal(new URL(response.headers.get('location'),origin).searchParams.get('login_error'),expected);
   assert.match(response.headers.get('set-cookie'),/Max-Age=0/);
  }
+});
+
+
+test('S256 exchanges use the verifier without relying on a client secret',async()=>{
+ const calls=[];
+ const fetcher=async(url,options)=>{
+  calls.push({url,options});
+  return calls.length===1?Response.json({access_token:'synthetic'}):Response.json({id:'123456789012345678'});
+ };
+ const result=await discordIdentity(env,'synthetic-code',fetcher,()=>{},verifier);
+ assert.ok(result.user);
+ const form=new URLSearchParams(calls[0].options.body);
+ assert.equal(form.get('code_verifier'),verifier);
+ assert.equal(form.get('client_id'),env.DISCORD_CLIENT_ID);
+ assert.equal(form.has('client_secret'),false);
 });
