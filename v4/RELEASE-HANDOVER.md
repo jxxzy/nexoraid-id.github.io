@@ -1,5 +1,11 @@
 # NEXORAID / HYPEBOTX — CURRENT RELEASE HANDOVER
 
+## 2 January 2027 WIB — Security review submitted
+
+- Google Search Console confirmed the security review request was submitted. Google reported one deceptive-pages issue without example URLs.
+- Release `325baa551cf56691a5dc122f1495d7bdb883c779` holds unverified external download links pending verification. The review described the audit and mitigation without asserting the exact cause. Google approval and removal of the Chrome warning remain pending.
+- Discord user login remains unverified after repeated `invalid_grant`; no warning bypass was performed.
+
 ## 2 January 2027 WIB — Google security report
 
 - The owner-approved URL-prefix property for the Azure web origin was verified in Search Console using an HTML meta tag, retained in the homepage.
