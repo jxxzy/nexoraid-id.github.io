@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker,{discordIdentity} from '../v4/worker.mjs';
+import worker,{discordIdentity,oauthGrantDetail} from '../v4/worker.mjs';
 
 const origin='https://nexoraid.example';
 const state='a'.repeat(72), verifier='b'.repeat(43);
@@ -36,4 +36,21 @@ test('S256 exchanges use the verifier without relying on a client secret',async(
  assert.equal(form.get('code_verifier'),verifier);
  assert.equal(form.get('client_id'),env.DISCORD_CLIENT_ID);
  assert.equal(form.has('client_secret'),false);
+});
+
+test('grant diagnostics contain only fixed categories',async()=>{
+ for(const [description,category] of [
+  ['Invalid code_verifier: sensitive-value','verifier'],
+  ['Invalid redirect_uri: sensitive-value','redirect'],
+  ['Authorization code already used','expired_or_used'],
+  ['Invalid "code" in request.','code'],
+  ['sensitive-value','unspecified']
+ ])assert.equal(oauthGrantDetail({error_description:description}),category);
+ const reports=[];
+ const result=await discordIdentity(env,'synthetic-code',async()=>Response.json({
+  error:'invalid_grant',error_description:'Invalid code_verifier: sensitive-value'
+ },{status:400}),details=>reports.push(details),verifier);
+ assert.equal(result.error,'invalid_grant');
+ assert.equal(reports[0].grant_detail,'verifier');
+ assert.doesNotMatch(JSON.stringify(reports),/sensitive-value|synthetic-code/);
 });
