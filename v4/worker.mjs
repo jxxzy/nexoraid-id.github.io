@@ -122,6 +122,15 @@ export function oauthFailure(status,value){
  const known=['invalid_client','invalid_grant','invalid_request','unauthorized_client','unsupported_grant_type','invalid_scope'];
  return status===429?'rate_limited':known.includes(value?.error)?value.error:status===401?'invalid_client':'provider_error';
 }
+// Provider descriptions can contain request data. Log only a fixed category.
+export function oauthGrantDetail(value){
+ const description=typeof value?.error_description==='string'?value.error_description.toLowerCase():'';
+ if(/code[_ -]?verifier|pkce|challenge/.test(description))return 'verifier';
+ if(/redirect[_ -]?uri|redirect url/.test(description))return 'redirect';
+ if(/expired|already (?:been )?used|reused/.test(description))return 'expired_or_used';
+ if(/\bcode\b|authorization code/.test(description))return 'code';
+ return 'unspecified';
+}
 // Bound both response headers and body. Some embedded browsers or upstream
 // connections can stall after sending headers; do not leave OAuth hanging.
 export async function boundedDiscordResponse(request,url,options={},timeoutMs=8000){
@@ -164,7 +173,7 @@ export async function discordIdentity(env,code,request=fetch,report=(details)=>c
   if(!response.ok){
    const value=await response.json().catch(()=>null);
    const reason=oauthFailure(response.status,value);
-   return fail(reason,{status:response.status,format:value?'json':'non-json'});
+   return fail(reason,{status:response.status,format:value?'json':'non-json',...(reason==='invalid_grant'?{grant_detail:oauthGrantDetail(value)}:{})});
   }
   const token=await response.json();
   if(typeof token?.access_token!=='string'||!token.access_token)return fail('provider_error');
