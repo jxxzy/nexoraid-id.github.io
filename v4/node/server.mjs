@@ -2,8 +2,10 @@ import http from 'node:http';
 import {readFile, realpath, stat} from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
 import {openSqliteBinding} from './sqlite-binding.mjs';
 import {membershipBridgeFetch} from './membership-bridge.mjs';
+import {readReleaseSha} from './release.mjs';
 
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
@@ -52,6 +54,44 @@ export function createLimiter(limit, period = 60000, maxKeys = 20000) {
 // Listen on loopback behind a TLS reverse proxy. That proxy must overwrite
 // X-Real-IP; never expose this listener directly to the internet.
 export function makeServer(worker, env, {maxBody = 8*1024*1024} = {}) {
+  // A browser can issue overlapping navigations to the same one-use OAuth
+  // callback. Exchange the code once for identical, cookie-bound requests.
+  const callbacks=new Map(), recentCodes=new Map();
+  async function fetchWorker(request,context) {
+    const url=new URL(request.url);
+    if(request.method!=='GET'||url.pathname!=='/api/auth/callback')
+      return worker.fetch(request,env,context);
+    const purpose=[request.headers.get('purpose'),request.headers.get('sec-purpose'),
+      request.headers.get('x-purpose'),request.headers.get('x-moz')].filter(Boolean).join(' ');
+    if(/\b(prefetch|prerender|preview)\b/i.test(purpose))
+      return new Response(null,{status:204,headers:{'cache-control':'no-store'}});
+    const state=url.searchParams.get('state'),code=url.searchParams.get('code');
+    const cookies=request.headers.get('cookie')||'';
+    // Only coalesce requests already carrying the matching flow cookie.
+    // The worker still validates state, PKCE and the provider response.
+    if(!state||!code||!/^[a-f0-9-]{72}$/.test(state)||
+       !cookies.split(';').some(c=>c.trim().startsWith('nexo_flow_'+state+'=')))
+      return worker.fetch(request,env,context);
+    const key=createHash('sha256').update(request.url).update('\0').update(cookies).digest('hex');
+    // Keep only short-lived fingerprints for diagnosing repeated callbacks.
+    // Never log the fingerprint, URL, code, cookie or token.
+    const codeKey=createHash('sha256').update(code).digest('hex'), now=Date.now();
+    const previous=recentCodes.get(codeKey);
+    if(!previous||now-previous.at>=120000){
+      if(recentCodes.size>=1024)for(const [k,v] of recentCodes)if(now-v.at>=120000)recentCodes.delete(k);
+      if(recentCodes.size<1024||previous)recentCodes.set(codeKey,{at:now,reported:false});
+    }else if(!previous.reported){
+      previous.reported=true;
+      console.warn('OAuth callback repeated',{elapsed_ms:now-previous.at});
+    }
+    const existing=callbacks.get(key);
+    if(existing)return (await existing).clone();
+    if(callbacks.size>=128)return worker.fetch(request,env,context);
+    const pending=Promise.resolve().then(()=>worker.fetch(request,env,context));
+    callbacks.set(key,pending);
+    try{return (await pending).clone();}
+    finally{if(callbacks.get(key)===pending)callbacks.delete(key);}
+  }
   return http.createServer(async (req,res) => {
     try {
       const chunks=[]; let size=0;
@@ -73,7 +113,7 @@ export function makeServer(worker, env, {maxBody = 8*1024*1024} = {}) {
       const method = req.method || 'GET';
       const request = new Request(url,{method,headers,...(!['GET','HEAD'].includes(method)&&size ? {body:Buffer.concat(chunks)} : {})});
       const pending=[];
-      const response = await worker.fetch(request,env,{waitUntil(p){pending.push(Promise.resolve(p).catch(()=>{}));}});
+      const response = await fetchWorker(request,{waitUntil(p){pending.push(Promise.resolve(p).catch(()=>{}));}});
       res.statusCode=response.status;
       for (const [name,value] of response.headers) if(name !== 'set-cookie') res.setHeader(name,value);
       const cookies=response.headers.getSetCookie();
@@ -93,7 +133,9 @@ async function main() {
     throw Error('PUBLIC_ORIGIN must be an HTTPS origin without a trailing slash');
   const filename = process.env.NEXORAID_DB_PATH;
   if (!filename || !(await stat(filename)).isFile()) throw Error('Existing database required');
-  const env = {...process.env, NEXORAID_NODE_ORIGIN:origin.origin, DB:openSqliteBinding(filename),
+  const assetDirectory=process.env.NEXORAID_ASSET_DIR || 'dist';
+  const release=await readReleaseSha(assetDirectory);
+  const env = {...process.env, RELEASE_SHA:release, NEXORAID_NODE_ORIGIN:origin.origin, DB:openSqliteBinding(filename),
     ASSETS:assetBinding(process.env.NEXORAID_ASSET_DIR || 'dist'),
     NEXORAID_CLIENT_IP_HEADER:'x-nexoraid-client-ip',
     ...(process.env.NEXORAID_MEMBERSHIP_SOCKET ? {DISCORD_MEMBERSHIP_BOT_TOKEN:'local-bridge',DISCORD_MEMBERSHIP_FETCH:membershipBridgeFetch(process.env.NEXORAID_MEMBERSHIP_SOCKET)} : {}),

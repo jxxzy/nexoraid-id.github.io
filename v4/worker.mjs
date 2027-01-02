@@ -122,6 +122,15 @@ export function oauthFailure(status,value){
  const known=['invalid_client','invalid_grant','invalid_request','unauthorized_client','unsupported_grant_type','invalid_scope'];
  return status===429?'rate_limited':known.includes(value?.error)?value.error:status===401?'invalid_client':'provider_error';
 }
+// Provider descriptions can contain request data. Log only a fixed category.
+export function oauthGrantDetail(value){
+ const description=typeof value?.error_description==='string'?value.error_description.toLowerCase():'';
+ if(/code[_ -]?verifier|pkce|challenge/.test(description))return 'verifier';
+ if(/redirect[_ -]?uri|redirect url/.test(description))return 'redirect';
+ if(/expired|already (?:been )?used|reused/.test(description))return 'expired_or_used';
+ if(/\bcode\b|authorization code/.test(description))return 'code';
+ return 'unspecified';
+}
 // Bound both response headers and body. Some embedded browsers or upstream
 // connections can stall after sending headers; do not leave OAuth hanging.
 export async function boundedDiscordResponse(request,url,options={},timeoutMs=8000){
@@ -156,13 +165,15 @@ export async function discordIdentity(env,code,request=fetch,report=(details)=>c
  }
  const headers={'accept':'application/json','user-agent':'NEXORAID/4.0'};
  try{
-  const form=new URLSearchParams({client_id:env.DISCORD_CLIENT_ID.trim(),client_secret:env.DISCORD_CLIENT_SECRET.trim(),grant_type:'authorization_code',code,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/callback',...(verifier?{code_verifier:verifier}:{})}).toString();
+  // Discord supports S256 PKCE exchanges with client_id alone. Keep the
+  // confidential-client secret for older flows that do not have a verifier.
+  const form=new URLSearchParams({client_id:env.DISCORD_CLIENT_ID.trim(),grant_type:'authorization_code',code,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/callback',...(verifier?{code_verifier:verifier}:{client_secret:env.DISCORD_CLIENT_SECRET.trim()})}).toString();
   const response=await send('https://discord.com/api/oauth2/token',{method:'POST',headers:{...headers,'content-type':'application/x-www-form-urlencoded'},body:form});
   stage='token_response';
   if(!response.ok){
    const value=await response.json().catch(()=>null);
    const reason=oauthFailure(response.status,value);
-   return fail(reason,{status:response.status,format:value?'json':'non-json'});
+   return fail(reason,{status:response.status,format:value?'json':'non-json',...(reason==='invalid_grant'?{grant_detail:oauthGrantDetail(value)}:{})});
   }
   const token=await response.json();
   if(typeof token?.access_token!=='string'||!token.access_token)return fail('provider_error');
@@ -337,8 +348,12 @@ async function handle(r,env){
   const verifier=scopedValue||(legacy?getCookie(r,'nexo_pkce'):'');
   if(!validVerifier(verifier))return fail('invalid_state');
   if(url.searchParams.getAll('code').length>1||url.searchParams.getAll('error').length>1||code&&url.searchParams.has('error'))return fail('invalid_grant');
-  if(url.searchParams.get('error')==='access_denied')return fail('access_denied');
-  if(!code||code.length>2048)return fail('invalid_grant');
+  const providerError=url.searchParams.get('error');
+  if(providerError){
+   const allowed=['access_denied','invalid_request','unauthorized_client'];
+   return fail(allowed.includes(providerError)?providerError:'provider_error');
+  }
+  if(!code||code.length>2048)return fail('invalid_request');
   const result=await discordIdentity(env,code,env.DISCORD_OAUTH_FETCH||fetch,undefined,verifier,true);
   if(result.error)return fail(result.error);
   const user=result.user;

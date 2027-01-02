@@ -1,5 +1,37 @@
 # NEXORAID / HYPEBOTX — CURRENT RELEASE HANDOVER
 
+## 2 January 2027 WIB — Security review submitted
+
+- Google Search Console confirmed the security review request was submitted. Google reported one deceptive-pages issue without example URLs.
+- Release `325baa551cf56691a5dc122f1495d7bdb883c779` holds unverified external download links pending verification. The review described the audit and mitigation without asserting the exact cause. Google approval and removal of the Chrome warning remain pending.
+- Discord user login remains unverified after repeated `invalid_grant`; no warning bypass was performed.
+
+## 2 January 2027 WIB — Google security report
+
+- The owner-approved URL-prefix property for the Azure web origin was verified in Search Console using an HTML meta tag, retained in the homepage.
+- Security Issues reports one deceptive-pages issue with no example URLs. Public responses matched local server responses for the inspected pages, and the deployed tracked source matched its release.
+- As a precaution, public links to two unverified external executable archives and their source folder were held. No external files were deleted. This does not establish the cause of Google's flag. Revision `325baa551cf56691a5dc122f1495d7bdb883c779` passed build, focused tests and live health checks.
+
+## 2 January 2027 WIB — Discord login investigation
+
+- Live failures at 17:12 UTC returned Discord `invalid_grant` during token exchange. Public login redirect, callback URI, PKCE challenge and cookie matched. A client credentials check succeeded and its diagnostic token was revoked immediately.
+- Deployed `f784d5abb4d9402df213f1b0f7908ee590f45b44` with fixed-category provider error diagnostics. No authorization codes, tokens or secrets are logged. Full source tests, build, health and login initiation passed.
+- A fresh user authorization is still required to identify the remaining failure and verify login. No successful real-user login is claimed.
+
+## 1 January 2027 WIB — Azure catalog follow-up
+
+- Deployed website revision `3c53ede282c316ab5863f282f084990bfce411f7`. The prior Azure build did not recognize the Azure hostname for live catalog loading. The catalog now uses the configured marketplace origin for both host checks and API requests.
+- Full source tests, Node tests, build, built-origin regression, live health, live catalog and OAuth start passed. Existing database and previous release retained. Bot revision remains `2d224a14d949f392c6ae5dda1b3fd7e4210be33e`.
+- Real Discord user login and Google security review remain unverified. Main remains protected.
+
+## 1 January 2027 WIB — Azure recovery evidence
+
+- Website deployed from `affe2e90bc7f0feb5d95d504de0ddc5ebf831b45`; bot deployed from `2d224a14d949f392c6ae5dda1b3fd7e4210be33e` to the existing Azure VM. Code was staged and tested before restart; the prior web directory and database were retained. GitHub main remains protected and has not been updated.
+- Web: 1,895/1,895 source tests and 10/10 Node tests passed. Build and public health passed, schema 37, login configured, OAuth start 303. Bot: 1,405 passed, 2 skipped, 0 failed. PM2 online with zero restarts at verification; authenticated web API health passed against the deployed web release.
+- Corrected OAuth PKCE exchange and error reporting, and bot links to use the configured web origin. No real user Discord authorization was completed during verification. No new production test records or maintenance setting changes were made.
+- Chrome Safe Browsing warning remains unverified. The screenshot did not establish the full hostname. The accessible Google Search Console account had no existing site properties; security review and any required cleanup remain open. Do not claim a clean security verdict.
+- Release status remains subject to existing acceptance gates. These checks do not close protected business or Owner sign-off blockers.
+
 ## Current checkpoint — 22 December 2026 WIB (verification rerun)
 
 - Re-ran `npm run check`: **1,876/1,876** passed; build produced **514 pages** and verified **16,453 local links/assets**.

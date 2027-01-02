@@ -1,4 +1,4 @@
-import {catalogParentId,fixedPriceValue,catalogImageRevision} from './catalog.js';
+import {catalogParentId,fixedPriceValue,catalogImageRevision,MARKETPLACE_ORIGIN} from './catalog.js';
 const rentalIds=new Set(['cherax-rental-standard','cherax-rental-premium']);
 // No live stock response means no rental availability, even if the baseline has old data.
 export function offlineCatalog(baseline){return baseline.map(s=>rentalIds.has(s.id)?{...s,availability:'unconfigured'}:s);}
@@ -65,14 +65,14 @@ export function mergeLiveCatalog(baseline,response,diagnostics={}){
  return resolved.concat(custom.map(s=>({id:s.id,name:s.name,category:s.category,desc:s.desc,price:s.price,base_unit_amount:s.base_unit_amount??s.unit_amount,unit_amount:s.unit_amount,...(s.policy?{policy:s.policy}:{}),details:[],badge:'',registry_product:true,...(s.orderable===false?{orderable:false}:{}),...(s.stock_managed===true?{stock_managed:true,availability:['available','sold_out','unconfigured'].includes(s.availability)?s.availability:'unconfigured'}:{}),...(catalogImageRevision(s.image_revision)?{image_revision:s.image_revision}:{})})));
 }
 export async function getLiveCatalog(baseline,location,fetcher=fetch,timeoutMs=6000){
- const hosts=['nexoraid-v4.nexoraid.workers.dev','nexoraid-id.github.io'];
+ const hosts=[new URL(MARKETPLACE_ORIGIN).hostname,'nexoraid-id.github.io'];
  if(!hosts.includes(location.hostname))return {services:offlineCatalog(baseline),live:false,production:false};
  const controller=new AbortController();
  let timer;
  const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('Catalogue timeout'));},timeoutMs);});
  try{
   const data=await Promise.race([deadline,(async()=>{
-   const r=await fetcher('https://nexoraid-v4.nexoraid.workers.dev/api/catalog',{credentials:'omit',cache:'no-store',signal:controller.signal});
+   const r=await fetcher(MARKETPLACE_ORIGIN+'/api/catalog',{credentials:'omit',cache:'no-store',signal:controller.signal});
    if(!r.ok)throw Error('Catalogue offline');
    return r.json();
   })()]);
